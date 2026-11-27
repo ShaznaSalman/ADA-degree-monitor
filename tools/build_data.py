@@ -65,7 +65,7 @@ def tasks_for(folder):
             add("past", "past-paper", f"Past paper: {clean(f.stem)}")
     ex = folder / "09 Exam Practice" / "Questions"
     if ex.exists():
-        for sub, kind, label in [("4 Revision Sheets", "revision", "revision-sheet"), ("7 In-Class Scenarios", "revision", "in-class-scenarios"),
+        for sub, kind, label in [("4 Revision Sheets", "revision", "revision-sheet"), ("7 In-Class Scenarios", "revision", "in-class-scenarios"), ("8 Recall Questions", "revision", "recall-questions"),
                                  ("3 Tutorials", "tutorial", "tutorial"), ("2 Mock Papers", "mock", "mock-paper")]:
             for f in sorted((ex / sub).glob("*.pdf"), key=lambda p: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", p.name)]):
                 add(kind, label, clean(f.stem.replace(" - Questions", "")))

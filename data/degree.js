@@ -1030,6 +1030,12 @@ window.DEGREE = {
      "title": "Lesson 7 - Marginals, independence, covariance"
     },
     {
+     "id": "revision:DA1011 Recall Questions",
+     "kind": "revision",
+     "label": "recall-questions",
+     "title": "DA1011 Recall Questions"
+    },
+    {
      "id": "tutorial:Tutorial 1 - pmf, CDF, E, Var, MGF, uniform",
      "kind": "tutorial",
      "label": "tutorial",
@@ -1302,6 +1308,12 @@ window.DEGREE = {
      "title": "Lesson 8 - Beta, t and F distributions"
     },
     {
+     "id": "revision:DA1013 Recall Questions",
+     "kind": "revision",
+     "label": "recall-questions",
+     "title": "DA1013 Recall Questions"
+    },
+    {
      "id": "tutorial:Tutorial 1 - pdf, CDF, expectation, MGF",
      "kind": "tutorial",
      "label": "tutorial",
@@ -1515,6 +1527,12 @@ window.DEGREE = {
      "kind": "revision",
      "label": "in-class-scenarios",
      "title": "DA1014 In-Class Scenarios"
+    },
+    {
+     "id": "revision:DA1014 Recall Questions",
+     "kind": "revision",
+     "label": "recall-questions",
+     "title": "DA1014 Recall Questions"
     },
     {
      "id": "tutorial:Tutorial 1 - Communication basics and model",

@@ -115,25 +115,25 @@ for N, K, n in ((20, 8, 5), (50, 10, 10), (30, 12, 6)):
 add(f"{S}-4", "11-4d", "Compared with the binomial with the same n and p = K/N, the hypergeometric variance is:", "smaller, by the factor (N − n)/(N − 1)", ["larger", "exactly the same", "always zero", "n times larger"], "Finite-population correction (N − n)/(N − 1) < 1.")
 for p, k in ((0.3, 7), (0.2, 4), (0.5, 3), (0.1, 5)):
     v = (1 - p)**(k - 1) * p
-    add(f"{S}-4", "11-4e", f"X = number of trials until the first success, p = {p}. Find P(X = {k}).", v, [(1 - p)**k * p, p**k, (1 - p)**(k - 1), C(k, 1) * p * (1 - p)**(k - 1)],
-        f"{k-1} failures then a success: {fmt(1-p)}^{k-1} × {p} = {fmt(v)}.")
+    add(f"{S}-4", "11-4e", f"Each test is a success with probability p = {p}. Find the probability that the FIRST success happens on test {k}.", v, [(1 - p)**k * p, p**k, (1 - p)**(k - 1), C(k, 1) * p * (1 - p)**(k - 1)],
+        f"Geometric (X = failures before the first success): first success on test {k} means x = {k-1} failures, P = p q^x = {p} × {fmt(1-p)}^{k-1} = {fmt(v)}.")
 for p in (0.2, 0.25, 0.4):
-    add(f"{S}-4", "11-4f", f"X = trials until the first success, p = {p}. E(X) =", 1 / p, [p, (1 - p) / p, (1 - p) / p**2, 1 / (1 - p)], f"E(X) = 1/p = {fmt(1/p)}. (Var = (1 − p)/p² = {fmt((1-p)/p**2)}.)")
-add(f"{S}-4", "11-4g", "Which distribution has the memoryless property (discrete case)?", "Geometric", ["Binomial", "Hypergeometric", "Multinomial", "Discrete uniform"], "P(X > s + t | X > s) = P(X > t) for the geometric.")
+    add(f"{S}-4", "11-4f", f"Geometric, X = number of FAILURES before the first success (course definition), p = {p}. E(X) =", (1 - p) / p, [1 / p, p, (1 - p) / p**2, 1 / (1 - p)], f"E(X) = q/p = {fmt(1-p)}/{p} = {fmt((1-p)/p)}. (Var = q/p² = {fmt((1-p)/p**2)}.)")
+add(f"{S}-4", "11-4g", "Which distribution has the memoryless property (discrete case)?", "Geometric", ["Binomial", "Hypergeometric", "Multinomial", "Discrete uniform"], "Past failures do not change the chance of future failures: P(X ≥ s + t | X ≥ s) = P(X ≥ t).")
 for p, k in ((0.3, 3), (0.2, 5)):
     v = (1 - p)**k
-    add(f"{S}-4", "11-4h", f"Geometric with p = {p} (trials until first success). P(X > {k}) =", v, [1 - (1 - p)**k, (1 - p)**(k - 1) * p, p**k, (1 - p)**(k + 1)], f"X > {k} means the first {k} trials all fail: {fmt(1-p)}^{k} = {fmt(v)}.")
+    add(f"{S}-4", "11-4h", f"Each trial succeeds with probability {p}. What is the probability that the first {k} trials are ALL failures (i.e. at least {k} failures before the first success)?", v, [1 - (1 - p)**k, (1 - p)**(k - 1) * p, p**k, (1 - p)**(k + 1)], f"X > {k} means the first {k} trials all fail: {fmt(1-p)}^{k} = {fmt(v)}.")
 
 # L5 Negative binomial
-add(f"{S}-5", "11-5a", "The negative binomial distribution gives the probability that:", "the r-th success occurs on the x-th trial", ["there are r successes in n fixed trials", "the first success is on trial x", "x events occur in an interval", "r items are drawn without replacement"], "P(X = x) = C(x − 1, r − 1) p^r (1 − p)^{x − r}, x = r, r + 1, …")
+add(f"{S}-5", "11-5a", "The negative binomial distribution gives the probability that:", "there are x failures before the r-th success", ["there are r successes in n fixed trials", "the first success is after x failures", "x events occur in an interval", "r items are drawn without replacement"], "Course definition: X = failures before the r-th success; P(X = x) = C(x + r − 1, x) p^r q^x, x = 0, 1, 2, …")
 for r_, p, x in ((3, 0.4, 5), (2, 0.5, 4), (4, 0.3, 6), (3, 0.2, 7)):
     v = C(x - 1, r_ - 1) * p**r_ * (1 - p)**(x - r_)
     add(f"{S}-5", "11-5b", f"Probability of success {p}. Find the probability that the {r_}rd/th success happens on trial {x}.", v,
         [C(x, r_) * p**r_ * (1 - p)**(x - r_), bpmf(x, p, r_ - 1), p**r_ * (1 - p)**(x - r_), C(x - 1, r_) * p**r_ * (1 - p)**(x - r_)],
         f"C({x-1},{r_-1}) × {p}^{r_} × {fmt(1-p)}^{x-r_} = {C(x-1,r_-1)} × {fmt(p**r_,6)} × {fmt((1-p)**(x-r_),6)} = {fmt(v)}. The last trial must be a success, so only the first {x-1} are arranged.")
 for r_, p in ((3, 0.25), (4, 0.5), (2, 0.2)):
-    add(f"{S}-5", "11-5c", f"Negative binomial (trials until the {r_}th success), p = {p}. E(X) =", r_ / p, [r_ * p, r_ * (1 - p) / p**2, 1 / p, r_ / (1 - p)], f"E(X) = r/p = {r_}/{p} = {fmt(r_/p)}; Var = r(1 − p)/p² = {fmt(r_*(1-p)/p**2)}.")
-    add(f"{S}-5", "11-5d", f"Negative binomial (trials until the {r_}th success), p = {p}. Var(X) =", r_ * (1 - p) / p**2, [r_ / p, r_ * p * (1 - p), (1 - p) / p**2, r_ / p**2], f"Var = r(1 − p)/p² = {r_} × {fmt(1-p)}/{p}² = {fmt(r_*(1-p)/p**2)}.")
+    add(f"{S}-5", "11-5c", f"Negative binomial, X = FAILURES before the {r_}th success (course definition), p = {p}. E(X) =", r_ * (1 - p) / p, [r_ / p, r_ * p, r_ * (1 - p) / p**2, r_ / (1 - p)], f"E(X) = rq/p = {r_} × {fmt(1-p)}/{p} = {fmt(r_*(1-p)/p)}; Var = rq/p² = {fmt(r_*(1-p)/p**2)}.")
+    add(f"{S}-5", "11-5d", f"Negative binomial, X = failures before the {r_}th success, p = {p}. Var(X) =", r_ * (1 - p) / p**2, [r_ / p, r_ * p * (1 - p), (1 - p) / p**2, r_ / p**2], f"Var = rq/p² = {r_} × {fmt(1-p)}/{p}² = {fmt(r_*(1-p)/p**2)} (the same whether you count failures or trials).")
 add(f"{S}-5", "11-5e", "The geometric distribution is the negative binomial with:", "r = 1", ["r = 0", "r = n", "p = 1", "r = 2"], "Waiting for the first success = waiting for success number 1.")
 
 # L6 Multinomial and joint
