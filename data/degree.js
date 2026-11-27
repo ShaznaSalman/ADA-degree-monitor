@@ -371,6 +371,12 @@ window.DEGREE = {
    "note": "Absent at first sitting: next sitting counts as the 1st attempt",
    "tasks": [
     {
+     "id": "notes:Read: DA1002 Lecture Notes (my own version)",
+     "kind": "notes",
+     "label": "my-notes",
+     "title": "Read: DA1002 Lecture Notes (my own version)"
+    },
+    {
      "id": "lecture:Study: Part 1 Introduction to Statistics",
      "kind": "lecture",
      "label": "lecture",
@@ -433,6 +439,12 @@ window.DEGREE = {
    "exam": null,
    "note": "Absent at first sitting: next sitting counts as the 1st attempt",
    "tasks": [
+    {
+     "id": "notes:Read: DA1004 Lecture Notes (my own version)",
+     "kind": "notes",
+     "label": "my-notes",
+     "title": "Read: DA1004 Lecture Notes (my own version)"
+    },
     {
      "id": "lecture:Study: Leading Theory",
      "kind": "lecture",
@@ -498,6 +510,12 @@ window.DEGREE = {
    "exam": null,
    "note": "Absent at first sitting: next sitting counts as the 1st attempt",
    "tasks": [
+    {
+     "id": "notes:Read: DA1005 Lecture Notes (my own version)",
+     "kind": "notes",
+     "label": "my-notes",
+     "title": "Read: DA1005 Lecture Notes (my own version)"
+    },
     {
      "id": "practice:Practice: Practice Challenge 1",
      "kind": "practice",
@@ -898,6 +916,12 @@ window.DEGREE = {
      "title": "Read: DA1011 Short Notes"
     },
     {
+     "id": "notes:Read: DA1011 Lecture Notes (my own version)",
+     "kind": "notes",
+     "label": "my-notes",
+     "title": "Read: DA1011 Lecture Notes (my own version)"
+    },
+    {
      "id": "lecture:Study: Lecture 1 - Intro, MGF, Discrete Uniform",
      "kind": "lecture",
      "label": "lecture",
@@ -1132,6 +1156,12 @@ window.DEGREE = {
      "kind": "notes",
      "label": "short-notes",
      "title": "Read: DA1013 Short Notes"
+    },
+    {
+     "id": "notes:Read: DA1013 Lecture Notes (my own version)",
+     "kind": "notes",
+     "label": "my-notes",
+     "title": "Read: DA1013 Lecture Notes (my own version)"
     },
     {
      "id": "lecture:Study: Lesson 01 - pdf, CDF, Expectation",
@@ -1403,6 +1433,12 @@ window.DEGREE = {
      "title": "Read: DA1014 Short Notes"
     },
     {
+     "id": "notes:Read: DA1014 Lecture Notes (my own version)",
+     "kind": "notes",
+     "label": "my-notes",
+     "title": "Read: DA1014 Lecture Notes (my own version)"
+    },
+    {
      "id": "lecture:Study: Lecture 01 - Communication Basics and Model",
      "kind": "lecture",
      "label": "lecture",
@@ -1473,6 +1509,12 @@ window.DEGREE = {
      "kind": "revision",
      "label": "revision-sheet",
      "title": "Lecture 5 - Information retrieval and evaluation"
+    },
+    {
+     "id": "revision:DA1014 In-Class Scenarios",
+     "kind": "revision",
+     "label": "in-class-scenarios",
+     "title": "DA1014 In-Class Scenarios"
     },
     {
      "id": "tutorial:Tutorial 1 - Communication basics and model",

@@ -46,6 +46,9 @@ def tasks_for(folder):
     if not folder: return t
     for f in sorted((folder / "08 Short Notes").glob("*.pdf")) if (folder / "08 Short Notes").exists() else []:
         add("notes", "short-notes", f"Read: {clean(f.stem)}")
+    my = folder / "10 My Lecture Notes"
+    for f in sorted(my.glob("*.pdf")) if my.exists() else []:
+        add("notes", "my-notes", f"Read: {clean(f.stem)}")
     ln = folder / "02 Lecture Notes"
     if ln.exists():
         for f in sorted(ln.rglob("*")):
@@ -62,7 +65,8 @@ def tasks_for(folder):
             add("past", "past-paper", f"Past paper: {clean(f.stem)}")
     ex = folder / "09 Exam Practice" / "Questions"
     if ex.exists():
-        for sub, kind, label in [("4 Revision Sheets", "revision", "revision-sheet"), ("3 Tutorials", "tutorial", "tutorial"), ("2 Mock Papers", "mock", "mock-paper")]:
+        for sub, kind, label in [("4 Revision Sheets", "revision", "revision-sheet"), ("7 In-Class Scenarios", "revision", "in-class-scenarios"),
+                                 ("3 Tutorials", "tutorial", "tutorial"), ("2 Mock Papers", "mock", "mock-paper")]:
             for f in sorted((ex / sub).glob("*.pdf"), key=lambda p: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", p.name)]):
                 add(kind, label, clean(f.stem.replace(" - Questions", "")))
     return t

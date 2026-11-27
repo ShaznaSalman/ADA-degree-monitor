@@ -257,7 +257,9 @@
         <li>Formula → numbers → answer to 4 decimal places.</li><li>DA1014: answer the exact command word (identify, explain, propose).</li></ol></div>
       <div class="card"><div class="card-h"><h2>Where your files are</h2></div>
         <div class="rule"><b>Short notes</b><span class="small mono">1st year/Semester 2/Part 2/&lt;subject&gt;/08 Short Notes</span></div>
+        <div class="rule"><b>My own full lecture notes</b><span class="small mono">…/&lt;subject&gt;/10 My Lecture Notes</span></div>
         <div class="rule"><b>Past papers, mocks, tutorials, revision</b><span class="small mono">…/&lt;subject&gt;/09 Exam Practice/Questions and /Answers</span></div>
+        <div class="rule"><b>DA1014 in-class scenarios</b><span class="small mono">…/09 Exam Practice/Questions (and Answers)/7 In-Class Scenarios</span></div>
         <div class="rule"><b>Which topic is in which question</b><span class="small mono">…/09 Exam Practice/0 &lt;code&gt; Coverage Map.pdf</span></div></div>
     </div>`;
   }
