@@ -1036,6 +1036,12 @@ window.DEGREE = {
      "title": "DA1011 Recall Questions"
     },
     {
+     "id": "revision:DA1011 Formula Fill-in",
+     "kind": "revision",
+     "label": "formula-sheet",
+     "title": "DA1011 Formula Fill-in"
+    },
+    {
      "id": "tutorial:Tutorial 1 - pmf, CDF, E, Var, MGF, uniform",
      "kind": "tutorial",
      "label": "tutorial",
@@ -1312,6 +1318,12 @@ window.DEGREE = {
      "kind": "revision",
      "label": "recall-questions",
      "title": "DA1013 Recall Questions"
+    },
+    {
+     "id": "revision:DA1013 Formula Fill-in",
+     "kind": "revision",
+     "label": "formula-sheet",
+     "title": "DA1013 Formula Fill-in"
     },
     {
      "id": "tutorial:Tutorial 1 - pdf, CDF, expectation, MGF",
