@@ -18,6 +18,7 @@
       <a href="#subjects" data-v="subjects">Subjects &amp; grades</a>
       <a href="#timetable" data-v="timetable">Timetable</a>
       <a href="#guide" data-v="guide">Study guide</a>
+      <a href="#materials" data-v="materials">Materials</a>
     </nav>
     <div class="bar-tools">
       <button id="theme" class="icon-btn" title="Switch light / dark" aria-label="Switch light or dark theme">◐</button>
@@ -91,6 +92,15 @@
     <div id="tt"></div>
   </section>
 
+  <!-- MATERIALS -->
+  <section id="v-materials" class="view" hidden>
+    <div class="head-row"><h1>Materials</h1>
+      <a class="btn primary" href="https://github.com/ShaznaSalman/ADA-degree-monitor/archive/refs/heads/main.zip">Download everything (.zip)</a></div>
+    <p class="dim small">Every study file, organised by semester and subject. Click a file to open or download it. <span id="mat-sum"></span></p>
+    <input id="mat-q" class="search" type="search" placeholder="Search files, e.g. DA1011 mock, past paper 2025, short notes" aria-label="Search materials">
+    <div id="mat"></div>
+  </section>
+
   <!-- GUIDE -->
   <section id="v-guide" class="view" hidden>
     <h1>Study guide</h1>
@@ -101,6 +111,7 @@
 
 <script src="data/degree.js"></script>
 <script src="data/timetable.js"></script>
+<script src="data/materials.js"></script>
 <script src="personal/my-data.js" onerror="window.PERSONAL = window.PERSONAL || null"></script>
 <script src="app.js"></script>
 </body>

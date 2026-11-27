@@ -1,0 +1,880 @@
+<title>Sem 2 Exam Study Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky subject tab bar; one reading column (~70ch) per subject view; formula cards in a wrapping grid. */
+:root{
+  --bg:#f5f6fa; --surface:#ffffff; --ink:#1a2132; --muted:#586177; --line:#dce0ea;
+  --c1011:#2d58cf; --c1013:#0d8273; --c1014:#b85a14; --plan:#5a4fc4;
+  --hl:#fff0a0; --hl-ink:#4a3b00; --ok:#1d7a3e; --warn:#a33a1f;
+  --tint1011:#eaf0ff; --tint1013:#e3f5f2; --tint1014:#fbefe4; --tintplan:#efedfc;
+  --f-display:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --accent:var(--plan); --tint:var(--tintplan);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10131b; --surface:#171b26; --ink:#e6e9f2; --muted:#9aa3b6; --line:#2a3142;
+  --c1011:#86a3ff; --c1013:#4fd0bb; --c1014:#f2a462; --plan:#a99dff;
+  --hl:#4a3f10; --hl-ink:#ffe68a; --ok:#6ad08f; --warn:#ff9a80;
+  --tint1011:#1a2340; --tint1013:#122c29; --tint1014:#2f2216; --tintplan:#221f3d;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10131b; --surface:#171b26; --ink:#e6e9f2; --muted:#9aa3b6; --line:#2a3142;
+  --c1011:#86a3ff; --c1013:#4fd0bb; --c1014:#f2a462; --plan:#a99dff;
+  --hl:#4a3f10; --hl-ink:#ffe68a; --ok:#6ad08f; --warn:#ff9a80;
+  --tint1011:#1a2340; --tint1013:#122c29; --tint1014:#2f2216; --tintplan:#221f3d;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:10px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:16px;letter-spacing:.01em;margin-right:auto}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs a{font-family:var(--f-display);font-weight:600;font-size:14px;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:8px;border:1px solid transparent}
+nav.tabs a:hover{color:var(--ink);border-color:var(--line)}
+nav.tabs a[aria-current="page"]{color:var(--bg);background:var(--accent)}
+nav.tabs a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:28px 64px}
+section.view{display:flex;flex-direction:column;gap:28px}
+.view[data-s="plan"]{--accent:var(--plan);--tint:var(--tintplan)}
+.view[data-s="da1011"]{--accent:var(--c1011);--tint:var(--tint1011)}
+.view[data-s="da1013"]{--accent:var(--c1013);--tint:var(--tint1013)}
+.view[data-s="da1014"]{--accent:var(--c1014);--tint:var(--tint1014)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:30px;font-weight:700}
+h2{font-size:21px;font-weight:600;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+h3{font-size:16px;font-weight:600}
+p{margin:0;max-width:72ch}
+.lede{color:var(--muted);font-size:16px;max-width:68ch}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.head{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--ink);border:1px solid var(--line)}
+.block{display:flex;flex-direction:column;gap:14px}
+ul,ol{margin:0;padding-left:22px;max-width:72ch}
+li{margin:3px 0}
+.mono,code{font-family:var(--f-mono);font-size:13.5px}
+.f{font-family:var(--f-mono);font-size:13.5px;background:var(--tint);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.hl{background:var(--hl);color:var(--hl-ink);padding:0 4px;border-radius:3px}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-display);font-weight:600;font-size:13px;color:var(--muted);background:var(--tint)}
+tr:last-child td{border-bottom:none}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:13px}
+.both{font-family:var(--f-mono);font-size:11.5px;font-weight:500;padding:1px 7px;border-radius:999px;background:var(--hl);color:var(--hl-ink);white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h3{color:var(--accent)}
+.card .row{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:6px;font-size:14px}
+.card .row span:last-child{font-family:var(--f-mono);font-size:13px;text-align:right}
+.note{border-left:3px solid var(--accent);background:var(--tint);padding:10px 14px;border-radius:0 8px 8px 0;max-width:76ch}
+.trap{border-left-color:var(--warn)}
+.trap b{color:var(--warn)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+details+details{margin-top:8px}
+summary{cursor:pointer;padding:10px 14px;font-weight:500;list-style:none;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--f-mono);color:var(--accent);width:12px;flex:none}
+details[open] summary::before{content:"−"}
+summary .m{margin-left:auto;font-family:var(--f-mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.ans{padding:2px 16px 14px 36px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ans p,.ans li{font-size:14.5px}
+.res{font-family:var(--f-mono);font-size:13.5px;color:var(--ok);font-weight:500}
+.mcq{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;font-family:var(--f-mono);font-size:13px}
+.mcq span{background:var(--tint);border-radius:6px;padding:4px 8px}
+.steps{counter-reset:s;list-style:none;padding:0;display:flex;flex-direction:column;gap:10px}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;margin:0}
+.steps>li::before{content:counter(s);font-family:var(--f-display);font-weight:700;color:var(--bg);background:var(--accent);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.steps>li>div{min-width:0}
+.days{display:flex;flex-direction:column;gap:6px}
+.day{display:grid;grid-template-columns:auto 64px 1fr;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.day input{margin-top:4px;width:17px;height:17px;accent-color:var(--plan)}
+.day .d{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);padding-top:2px}
+.day .t{min-width:0}
+.day .t b{font-family:var(--f-display);font-weight:600}
+.day .sub{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:0 6px;border-radius:4px;margin-right:6px;color:var(--bg)}
+.s11{background:var(--c1011)}.s13{background:var(--c1013)}.s14{background:var(--c1014)}.sx{background:var(--plan)}
+.day.done{opacity:.55}
+.day.done .t b{text-decoration:line-through}
+.prog{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.subj{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--sc);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink)}
+.subj:hover{border-color:var(--sc)}
+.subj h3{color:var(--sc)}
+.subj p{font-size:14px;color:var(--muted)}
+.small{font-size:13px;color:var(--muted)}
+@media (max-width:520px){h1{font-size:25px}.day{grid-template-columns:auto 1fr}.day .d{grid-column:2}.day .t{grid-column:2}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="brand">Sem 2 Study Guide</div>
+  <nav class="tabs" aria-label="Subjects">
+    <a href="#plan" data-v="plan">Plan</a>
+    <a href="#da1011" data-v="da1011">DA 1011</a>
+    <a href="#da1013" data-v="da1013">DA 1013</a>
+    <a href="#da1014" data-v="da1014">DA 1014</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<!-- ======================= PLAN ======================= -->
+<section class="view" data-s="plan" id="v-plan">
+  <div class="head">
+    <div class="eyebrow">Level I · Semester II · built from the 2024 + 2025 papers</div>
+    <h1>How to study DA 1011, DA 1013 and DA 1014</h1>
+    <p class="lede">I went through all six past papers, every lecture and practice sheet. The papers repeat themselves a lot, so the fastest route is: learn the short notes, then drill the question types that appeared in both years.</p>
+  </div>
+
+  <div class="three">
+    <a class="subj" href="#da1011" style="--sc:var(--c1011)"><h3>DA 1011 · Discrete</h3><p>2 hrs · 4 Qs · 70% of grade. 2025 format: 10 MCQ + 10 short answers + 2 structured.</p></a>
+    <a class="subj" href="#da1013" style="--sc:var(--c1013)"><h3>DA 1013 · Continuous</h3><p>2 hrs · 4 Qs · 70% of grade. 2025 format: 10 MCQ + 3 structured. z-table needed.</p></a>
+    <a class="subj" href="#da1014" style="--sc:var(--c1014)"><h3>DA 1014 · IR &amp; Comms</h3><p>2 hrs · 4 Qs · 50% of grade. 24 MCQs (48 marks) + comms scenario + IR question.</p></a>
+  </div>
+
+  <div class="block">
+    <h2>The method, for every subject</h2>
+    <ol class="steps">
+      <li><div><b>Read the short notes on this page first</b> (one sitting per subject). They give you the map before you open any lecture.</div></li>
+      <li><div><b>Go through the lectures in order</b>, but only to understand the worked examples. Don't copy slides. After each lecture, close it and write its formulas from memory.</div></li>
+      <li><div><b>Do the practice sheets that have answers</b> (DA 1013 Week 2–5 practice, Lesson 1 practice; DA 1011 Tutorial 1 and Revision 1). Try first, then check.</div></li>
+      <li><div><b>Sit the 2024 paper timed (2 hours)</b>, then mark it with the worked answers here. Every mistake goes into an "errors" list.</div></li>
+      <li><div><b>Sit the 2025 paper timed</b> a few days later. Then do the predicted questions in each subject tab.</div></li>
+      <li><div><b>Night before:</b> rewrite the formula sheet from memory, re-read your errors list, and stop.</div></li>
+    </ol>
+    <div class="note"><b>Timing rule:</b> every paper is 2 hours for 100 marks, so spend about <b>1.2 minutes per mark</b>. A 25-mark question gets about 30 minutes. If you are stuck, write the formula and the distribution with its parameters. That alone usually earns method marks.</div>
+  </div>
+
+  <div class="block">
+    <h2>14-day plan</h2>
+    <p class="small">Tick days off as you go; ticks are saved in this browser. Squeeze or stretch it to fit your exam dates. DA 1011 comes first because DA 1013 builds on it (E, V, MGF, Poisson). DA 1014 is mostly memorising, so it sits closest to the exam.</p>
+    <div class="prog" id="prog"></div>
+    <div class="days" id="days"></div>
+  </div>
+
+  <div class="block">
+    <h2>Which files to use (and which to skip)</h2>
+    <div class="tblwrap"><table>
+      <tr><th>Subject</th><th>Where (inside <code>1st year/Semester 2/</code>)</th><th>Note</th></tr>
+      <tr><td>DA 1011</td><td><code>DA1011…/02 Lecture Notes</code> (Lectures 1–7), <code>03 Tutorials and Practice</code> (Tutorial 1, Revision Exercises 1), <code>04 Past Papers</code></td><td>Lecture file names say the topic.</td></tr>
+      <tr><td>DA 1013</td><td><code>DA1013…/02 Lecture Notes</code> (Lessons 01–07), <code>03 Tutorials and Practice</code> (use the "(answers)" sheets), <code>01 Course Info/Standard Normal (z) Table</code></td><td>Lesson 01 Part 1 and Lesson 07 Part 2 are the new topics.</td></tr>
+      <tr><td>DA 1014</td><td><code>DA1014…/02 Lecture Notes</code> (Lectures 01–05; 05 = Information Retrieval)</td><td>Ignore the "Older versions" folder.</td></tr>
+      <tr><td>All</td><td><code>Sem 2 Exam Revision/Cram Kit</code> is a plain-English companion. These notes add what it misses: IR, joint distributions, exponential/gamma/t/F, and the past-paper answers.</td><td></td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ======================= DA 1011 ======================= -->
+<section class="view" data-s="da1011" id="v-da1011" hidden>
+  <div class="head">
+    <div class="eyebrow">DA 1011 · Discrete Probability Distributions</div>
+    <h1>Counting chance</h1>
+    <div class="chips"><span class="chip">2 hours</span><span class="chip">Answer all 4</span><span class="chip">Final 70% · CA 30%</span><span class="chip">Some formulas given on last page (2024)</span></div>
+  </div>
+
+  <div class="block">
+    <h2>What the exam keeps asking</h2>
+    <div class="tblwrap"><table>
+      <tr><th>Topic</th><th>2024</th><th>2025</th><th></th></tr>
+      <tr><td>Named distribution: identify it + justify</td><td>Q1a uniform, Q2a binomial</td><td>MCQs, Q2(X) hypergeometric</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Binomial probabilities, mean, variance</td><td>Q2a</td><td>MCQ I, III, X · Q2 IV, IX</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Poisson (rate scaling, P(0), P(≥1))</td><td>Q3a, Q3b</td><td>MCQ V · Q2 V, VI · Q3 I</td><td><span class="both">both years</span></td></tr>
+      <tr><td>"Two-stage" question: P per batch, then Binomial over batches</td><td>Q2a(iv)</td><td>Q3 I(b)</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Hypergeometric (pick without replacement)</td><td>Q2b</td><td>Q4 I</td><td><span class="both">both years</span></td></tr>
+      <tr><td>MGF → mean and variance</td><td>Q1b Bernoulli (derive)</td><td>MCQ VI, VII · Q3 II</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Joint pmf → marginals, E(X), E(XY), Cov</td><td>Q4b (formula)</td><td>Q4 II (table)</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Discrete uniform mean/variance</td><td>Q1a</td><td>Q2 III, VII, VIII</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Geometric / Negative binomial ("k-th trial")</td><td>Q3c</td><td>MCQ IV</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Multinomial + multivariate hypergeometric</td><td>Q4a</td><td>MCQ VIII</td><td></td></tr>
+      <tr><td>Sum of independent Poissons</td><td>Q3b</td><td>—</td><td></td></tr>
+    </table></div>
+  </div>
+
+  <div class="block">
+    <h2>Study flow</h2>
+    <ol class="steps">
+      <li><div><b>Lecture 1:</b> pmf rules, E(X), V(X), MGF, discrete uniform. Learn <span class="f">M′(0)=E(X)</span>, <span class="f">M″(0)=E(X²)</span>. Do Tutorial 1.</div></li>
+      <li><div><b>Lectures 2–3:</b> Bernoulli, Binomial, Poisson, Poisson approximation to Binomial. Revision 1, exercises 1, 4, 5, 6.</div></li>
+      <li><div><b>Lectures 4–5:</b> Hypergeometric, Geometric, Negative Binomial. Revision 1, exercises 2, 3. Learn the "failures" convention below; it decides your answers.</div></li>
+      <li><div><b>Lectures 6–7:</b> Multinomial, joint tables, marginals, independence, covariance. These are 25–30 mark questions, so practise both the table and the formula style.</div></li>
+      <li><div><b>Papers:</b> 2024 timed → mark → 2025 timed → mark → predicted questions.</div></li>
+    </ol>
+  </div>
+
+  <div class="block">
+    <h2>Short notes</h2>
+    <div class="grid">
+      <div class="card"><h3>Basics</h3>
+        <div class="row"><span>pmf rules</span><span>f(x) ≥ 0, Σ f(x) = 1</span></div>
+        <div class="row"><span>Mean</span><span>E(X) = Σ x·f(x)</span></div>
+        <div class="row"><span>Variance</span><span>E(X²) − [E(X)]²</span></div>
+        <div class="row"><span>Linear</span><span>E(aX+b)=aE+b · V(aX+b)=a²V</span></div>
+        <div class="row"><span>MGF</span><span>M(t) = E(eᵗˣ) = Σ eᵗˣ f(x)</span></div>
+        <div class="row"><span>From MGF</span><span>E=M′(0) · E(X²)=M″(0)</span></div>
+      </div>
+      <div class="card"><h3>Discrete uniform 1…N</h3>
+        <div class="row"><span>pmf</span><span>1/N</span></div>
+        <div class="row"><span>Mean</span><span>(N+1)/2</span></div>
+        <div class="row"><span>Variance</span><span>(N²−1)/12</span></div>
+        <div class="row"><span>P(range)</span><span>(# values in range)/N</span></div>
+      </div>
+      <div class="card"><h3>Bernoulli(p)</h3>
+        <div class="row"><span>pmf</span><span>pˣ(1−p)¹⁻ˣ, x=0,1</span></div>
+        <div class="row"><span>MGF</span><span>q + peᵗ</span></div>
+        <div class="row"><span>Mean · Var</span><span>p · pq</span></div>
+      </div>
+      <div class="card"><h3>Binomial B(n, p)</h3>
+        <div class="row"><span>pmf</span><span>ⁿCₓ pˣ qⁿ⁻ˣ</span></div>
+        <div class="row"><span>MGF</span><span>(q + peᵗ)ⁿ</span></div>
+        <div class="row"><span>Mean · Var</span><span>np · npq</span></div>
+        <div class="row"><span>Justify with</span><span>fixed n, indep., 2 outcomes, constant p</span></div>
+      </div>
+      <div class="card"><h3>Poisson(λ)</h3>
+        <div class="row"><span>pmf</span><span>e⁻λ λˣ / x!</span></div>
+        <div class="row"><span>MGF</span><span>e^{λ(eᵗ−1)}</span></div>
+        <div class="row"><span>Mean = Var</span><span>λ</span></div>
+        <div class="row"><span>Scale rate</span><span>λ = rate × length/time</span></div>
+        <div class="row"><span>Sum (indep.)</span><span>Po(λ₁)+Po(λ₂)=Po(λ₁+λ₂)</span></div>
+        <div class="row"><span>Approx. Bin</span><span>n ≥ 20, p ≤ 0.05 → λ=np</span></div>
+      </div>
+      <div class="card"><h3>Hypergeometric(N, K, n)</h3>
+        <div class="row"><span>pmf</span><span>ᴷCₓ · ᴺ⁻ᴷCₙ₋ₓ / ᴺCₙ</span></div>
+        <div class="row"><span>Mean</span><span>nK/N</span></div>
+        <div class="row"><span>Variance</span><span>n(K/N)(1−K/N)(N−n)/(N−1)</span></div>
+        <div class="row"><span>Use when</span><span>without replacement, finite N</span></div>
+        <div class="row"><span>≈ Binomial if</span><span>n/N ≤ 0.05, p = K/N</span></div>
+      </div>
+      <div class="card"><h3>Geometric(p): your lecturer's form</h3>
+        <div class="row"><span>X =</span><span>failures before 1st success</span></div>
+        <div class="row"><span>pmf</span><span>p qˣ, x = 0,1,2…</span></div>
+        <div class="row"><span>Mean · Var</span><span>q/p · q/p²</span></div>
+        <div class="row"><span>"1st success on k-th trial"</span><span>p q^(k−1)</span></div>
+      </div>
+      <div class="card"><h3>Negative Binomial(r, p)</h3>
+        <div class="row"><span>X =</span><span>failures before r-th success</span></div>
+        <div class="row"><span>pmf</span><span>^(x+r−1)Cₓ pʳ qˣ</span></div>
+        <div class="row"><span>Mean · Var</span><span>rq/p · rq/p²</span></div>
+        <div class="row"><span>"r-th success on n-th trial"</span><span>ⁿ⁻¹Cᵣ₋₁ pʳ qⁿ⁻ʳ</span></div>
+      </div>
+      <div class="card"><h3>Multinomial(n; p₁…pₖ)</h3>
+        <div class="row"><span>pmf</span><span>n!/(x₁!…xₖ!) · p₁^x₁…pₖ^xₖ</span></div>
+        <div class="row"><span>Rules</span><span>Σpᵢ = 1, Σxᵢ = n</span></div>
+        <div class="row"><span>Each count</span><span>Xᵢ ~ B(n, pᵢ)</span></div>
+        <div class="row"><span>No replacement version</span><span>Π ᴷⁱCₓᵢ / ᴺCₙ</span></div>
+      </div>
+      <div class="card"><h3>Joint distributions</h3>
+        <div class="row"><span>Valid</span><span>f(x,y) ≥ 0, ΣΣ f = 1</span></div>
+        <div class="row"><span>Marginal X</span><span>f_X(x) = Σ_y f(x,y) (row/col totals)</span></div>
+        <div class="row"><span>E(XY)</span><span>ΣΣ x·y·f(x,y)</span></div>
+        <div class="row"><span>Cov</span><span>E(XY) − E(X)E(Y)</span></div>
+        <div class="row"><span>Correlation</span><span>ρ = Cov / (σ_X σ_Y)</span></div>
+        <div class="row"><span>Independent iff</span><span>f(x,y)=f_X(x)f_Y(y) for ALL cells</span></div>
+      </div>
+    </div>
+    <div class="note"><b>Which distribution?</b> Fixed n tries counting successes → <b>Binomial</b>. Picking from a finite group without replacement → <b>Hypergeometric</b>. Events per time/length/area → <b>Poisson</b>. Waiting for the 1st success → <b>Geometric</b>; for the r-th → <b>Negative Binomial</b>. More than 2 categories → <b>Multinomial</b>. All values equally likely → <b>Uniform</b>.</div>
+    <div class="note trap"><b>Traps:</b> (1) Convert "k-th trial" to number of <i>failures</i> before you plug in. (2) Poisson rate must match the interval (0.4 per m × 10 m = 4). (3) Cov can be negative; ρ is always between −1 and 1. (4) Cov = 0 does not prove independence.</div>
+  </div>
+
+  <div class="block">
+    <h2>Past paper answers</h2>
+    <p class="small">Cover the answer, try it, then open. Numbers are computed exactly; round to 4 d.p. in the exam.</p>
+    <h3>2024 paper</h3>
+    <div>
+      <details><summary>Q1a · Wheel of fortune, 50 sections <span class="m">50 marks</span></summary><div class="ans">
+        <p>(i) X ~ discrete Uniform on {1,…,50}: every section is equally likely, so P(X=x)=1/50.</p>
+        <p>(ii) P(X&gt;48) = P(49)+P(50) = 2/50 <span class="res">= 0.04</span></p>
+        <p>(iii) P(10 ≤ X &lt; 15) = values 10–14 = 5/50 <span class="res">= 0.1</span></p>
+        <p>(iv) E(X) = (50+1)/2 <span class="res">= $25.50</span></p>
+        <p>(v) V(X) = (50²−1)/12 <span class="res">= 208.25</span></p>
+      </div></details>
+      <details><summary>Q1b · Bernoulli pmf, derive MGF, E and V <span class="m">50 marks</span></summary><div class="ans">
+        <p>(i) f(x) = pˣ(1−p)¹⁻ˣ, x = 0, 1.</p>
+        <p>(ii) M(t) = E(eᵗˣ) = e⁰·(1−p) + eᵗ·p <span class="res">= q + peᵗ</span></p>
+        <p>(iii) M′(t) = peᵗ → E(X) = M′(0) = p. M″(t) = peᵗ → E(X²) = p. V(X) = p − p² <span class="res">= p(1−p)</span></p>
+      </div></details>
+      <details><summary>Q2a · Rotten apples, 12 per bag, p = 0.1 <span class="m">70 marks</span></summary><div class="ans">
+        <p>(i) Y ~ B(12, 0.1). Justify: fixed n = 12 apples, each rotten or not, independent (one rotten apple doesn't spoil others), same p = 0.1.</p>
+        <p>(ii) E(Y) = np <span class="res">= 1.2</span></p>
+        <p>(iii) P(Y&gt;3) = 1 − [P(0)+P(1)+P(2)+P(3)] <span class="res">= 0.0256</span></p>
+        <p>(iv) Returned bags W ~ B(500, 0.0256). n large, p small → Poisson with λ = 500 × 0.0256 = 12.82. P(W=10) = e⁻¹²·⁸² 12.82¹⁰/10! <span class="res">≈ 0.0895</span></p>
+      </div></details>
+      <details><summary>Q2b · 6 females, 8 males, pick 6 <span class="m">30 marks</span></summary><div class="ans">
+        <p>X = number of females ~ Hypergeometric(N = 14, K = 6, n = 6).</p>
+        <p>(i) P(X ≥ 1) = 1 − ⁸C₆/¹⁴C₆ = 1 − 28/3003 <span class="res">= 0.9907</span></p>
+        <p>(ii) Exactly 2 boys = 4 females: ⁶C₄·⁸C₂/¹⁴C₆ = 420/3003 <span class="res">= 0.1399</span></p>
+      </div></details>
+      <details><summary>Q3a–b · Wire flaws, Poisson process <span class="m">55 marks</span></summary><div class="ans">
+        <p>(a) 10 m at 0.4/m → X ~ Po(4). P(5) <span class="res">= 0.1563</span>, P(0) = e⁻⁴ <span class="res">= 0.0183</span>, P(&gt;1) = 1 − e⁻⁴(1+4) <span class="res">= 0.9084</span></p>
+        <p>(b) Independent Poissons add: λ = 0.4×200 + 0.3×200 = 140. P(no flaws) = e⁻¹⁴⁰ <span class="res">≈ 1.6×10⁻⁶¹ ≈ 0</span></p>
+      </div></details>
+      <details><summary>Q3c · Defective bulbs, p = 0.1 <span class="m">45 marks</span></summary><div class="ans">
+        <p>(i) Geometric: first defective on 5th test = 4 failures first: 0.1 × 0.9⁴ <span class="res">= 0.0656</span></p>
+        <p>(ii) Bulbs tested before first defective = E(failures) = q/p = 0.9/0.1 <span class="res">= 9</span></p>
+        <p>(iii) Negative binomial r = 2, 5th trial → 3 failures: ⁴C₁(0.1)²(0.9)³ <span class="res">= 0.0292</span></p>
+      </div></details>
+      <details><summary>Q4a · Machines A/B/C, 20 items <span class="m">30 marks</span></summary><div class="ans">
+        <p>(i) Multinomial n = 20, counts (10, 5, 5), p = (0.5, 0.3, 0.2): 20!/(10!5!5!) × 0.5¹⁰ × 0.3⁵ × 0.2⁵ <span class="res">= 0.0354</span></p>
+        <p>(ii) Box of 10A, 5B, 5C, pick 6 without replacement, want 2 of each (multivariate hypergeometric): ¹⁰C₂·⁵C₂·⁵C₂/²⁰C₆ = 4500/38760 <span class="res">= 0.1161</span></p>
+      </div></details>
+      <details><summary>Q4b · f(x,y) = (x² + y)/27, x = 1,2; y = 1,2,3 <span class="m">70 marks</span></summary><div class="ans">
+        <p>(i) All values positive. Sum: x=1 → (2+3+4) = 9; x=2 → (5+6+7) = 18; total 27/27 = 1 ✓</p>
+        <p>(ii) f_X(x) = Σ_y (x²+y)/27 <span class="res">= (3x² + 6)/27</span>, x = 1,2 (9/27, 18/27). f_Y(y) = Σ_x <span class="res">= (5 + 2y)/27</span>, y = 1,2,3 (7/27, 9/27, 11/27).</p>
+        <p>(iii) E(X) = 45/27 = 5/3; E(Y) = 58/27; E(XY) = 96/27. Cov = 96/27 − (45/27)(58/27) = −18/729 <span class="res">= −0.0247</span></p>
+      </div></details>
+    </div>
+    <h3>2025 paper</h3>
+    <div>
+      <details><summary>Q1 · 10 MCQs <span class="m">25 marks</span></summary><div class="ans">
+        <div class="mcq"><span>I · (80, 0.25)</span><span>II · Binomial</span><span>III · 1.6</span><span>IV · p(1−p)³</span><span>V · 0.1465</span><span>VI · E[eᵗˣ]</span><span>VII · E[X²]</span><span>VIII · Σpᵢ = 1</span><span>IX · 0.5</span><span>X · 0.263</span></div>
+        <p class="small">IX: 0.2(1) + 2p + 3(0.8−p) = 2.1 → p = 0.5. X: B(5, ¼), ⁵C₂(¼)²(¾)³ = 0.2637.</p>
+      </div></details>
+      <details><summary>Q2 · 10 short answers <span class="m">25 marks</span></summary><div class="ans">
+        <ol>
+          <li>Var = 30 − 25 = <b>5</b></li>
+          <li>Var(3X−2) = 9 × 4 = <b>36</b></li>
+          <li>(3+6+9+12)/4 = <b>7.5</b></li>
+          <li>npq = 6 → n(0.4)(0.6) = 6 → <b>n = 25</b></li>
+          <li>e⁻³ = <b>0.0498</b></li>
+          <li>Poisson: Var = λ = <b>8</b></li>
+          <li>(2+8)/2 = <b>5</b></li>
+          <li>(n²−1)/12 = 8 → n² = 97 → n ≈ 9.85. This isn't a whole number, so check the formula your paper gives. With the continuous formula (n−1)²/12, n ≈ 10.8. Show the equation either way; that earns the marks.</li>
+          <li>np = 5 → 0.25n = 5 → <b>n = 20</b></li>
+          <li><b>Hypergeometric</b> (N = 49, K = 6, n = 6): drawn without replacement</li>
+        </ol>
+      </div></details>
+      <details><summary>Q3 I · Air pockets, Poisson mean 0.8 <span class="m">15 marks</span></summary><div class="ans">
+        <p>(a) P(X ≥ 1) = 1 − e⁻⁰·⁸ <span class="res">= 0.5507</span></p>
+        <p>(b) Stage 1: loaves with pockets in a batch, Y ~ B(10, 0.5507). P(discard) = P(Y ≥ 7) = 0.2675.<br>Stage 2: discarded batches W ~ B(20, 0.2675). P(W = 4) = ²⁰C₄(0.2675)⁴(0.7325)¹⁶ <span class="res">= 0.1705</span></p>
+      </div></details>
+      <details><summary>Q3 II · M(t) = ½(1 + eᵗ) <span class="m">10 marks</span></summary><div class="ans">
+        <p>M′(t) = ½eᵗ → E(X) = ½. M″(t) = ½eᵗ → E(X²) = ½. V = ½ − ¼ <span class="res">= 0.25</span>. (It is Bernoulli(½); say so for a bonus point.)</p>
+      </div></details>
+      <details><summary>Q4 I · 120 applicants, 80 qualified, pick 5 <span class="m">10 marks</span></summary><div class="ans">
+        <p>Hypergeometric(N = 120, K = 80, n = 5): ⁸⁰C₂·⁴⁰C₃/¹²⁰C₅ <span class="res">= 0.1638</span></p>
+      </div></details>
+      <details><summary>Q4 II · Joint table <span class="m">15 marks</span></summary><div class="ans">
+        <p>Convert everything to /50 first: Y=0: 2, 4, 3 · Y=1: 6, 8, 10 · Y=2: 4, 10, 3.</p>
+        <p>(a) P(X=2, Y=0) = 2/25 <span class="res">= 0.08</span></p>
+        <p>(b) P(X=1) = 0.24, P(X=2) = 0.44, P(X=3) = 0.32</p>
+        <p>(c) E(X) <span class="res">= 2.08</span></p>
+        <p>(d) E(XY) = [1·(6+16+30) + 2·(4+20+9)]/50 <span class="res">= 2.36</span></p>
+        <p>(e) P(Y) = 0.18, 0.48, 0.34 → E(Y) = 1.16. Cov = 2.36 − 2.08×1.16 <span class="res">= −0.0528</span></p>
+      </div></details>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Predicted questions for practice</h2>
+    <div>
+      <details><summary>Derive the MGF of Poisson(λ) and use it to find E(X) and V(X).</summary><div class="ans">
+        <p>M(t) = Σ eᵗˣ e⁻λ λˣ/x! = e⁻λ Σ (λeᵗ)ˣ/x! = e⁻λ·e^{λeᵗ} = e^{λ(eᵗ−1)}. M′(0) = λ, M″(0) = λ² + λ → V = λ.</p>
+      </div></details>
+      <details><summary>M(t) = 0.1eᵗ + 0.2e²ᵗ + 0.3e³ᵗ + 0.4e⁴ᵗ. Find the pmf and E(X).</summary><div class="ans">
+        <p>Coefficient of eᵗˣ is P(X=x): P(1)=0.1, P(2)=0.2, P(3)=0.3, P(4)=0.4. E(X) = 0.1+0.4+0.9+1.6 = <b>3</b>.</p>
+      </div></details>
+      <details><summary>f(x,y) = (x+2y)/18 for x = 1,2; y = 1,2. Find marginals and Cov. Are X, Y independent?</summary><div class="ans">
+        <p>Cells: (1,1)=3/18, (1,2)=5/18, (2,1)=4/18, (2,2)=6/18. f_X: 8/18, 10/18. f_Y: 7/18, 11/18. E(X)=28/18, E(Y)=29/18, E(XY)=(3+10+8+24)/18=45/18. Cov = 45/18 − (28·29)/324 = (810−812)/324 = −0.0062. Not independent: f(1,1) = 3/18 ≠ (8/18)(7/18).</p>
+      </div></details>
+      <details><summary>A player scores with p = 0.7. P(3rd goal on 5th attempt)?</summary><div class="ans">
+        <p>NB, r = 3, failures = 2: ⁴C₂(0.7)³(0.3)² = <b>0.185</b> (Lecture 5 example).</p>
+      </div></details>
+      <details><summary>Calls arrive at 3 per minute. P(no calls in 3 minutes)?</summary><div class="ans">
+        <p>λ = 9: e⁻⁹ = <b>0.000123</b> (Revision 1, Ex 5).</p>
+      </div></details>
+      <details><summary>Why is "number of aces in 4 cards drawn without replacement" not Binomial?</summary><div class="ans">
+        <p>Without replacement the success probability changes on every draw, and the draws are not independent. Binomial needs a constant p and independent trials, so this is Hypergeometric(52, 4, 4).</p>
+      </div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DA 1013 ======================= -->
+<section class="view" data-s="da1013" id="v-da1013" hidden>
+  <div class="head">
+    <div class="eyebrow">DA 1013 · Continuous Probability Distributions</div>
+    <h1>Measuring chance</h1>
+    <div class="chips"><span class="chip">2 hours</span><span class="chip">Answer all 4</span><span class="chip">Final 70% · CA 30%</span><span class="chip">Bring a calculator with eˣ</span></div>
+  </div>
+
+  <div class="block">
+    <h2>What the exam keeps asking</h2>
+    <div class="tblwrap"><table>
+      <tr><th>Topic</th><th>2024</th><th>2025</th><th></th></tr>
+      <tr><td>Uniform: write pdf, mean, variance, P(between)</td><td>Q1b–c (rods 40–60)</td><td>Q2b (glass 7.4–9.0)</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Empirical rule 68–95–99.7</td><td>Q2a–b</td><td>Q3a</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Exponential from a Poisson process (watch units!)</td><td>Q4a</td><td>Q4a</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Normal probabilities with z-table</td><td>Q2c z-scores</td><td>MCQ ix · Q3b</td><td><span class="both">both years</span></td></tr>
+      <tr><td>pdf conditions / find constant k, E, Var</td><td>Q1a (state)</td><td>Q2a (k(1−x²))</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Sampling distribution of the mean + CLT</td><td>Q3a–b</td><td>—</td><td></td></tr>
+      <tr><td>Gamma = sum of exponentials</td><td>Q4b–c</td><td>—</td><td></td></tr>
+      <tr><td>Inverse normal (find the cut-off)</td><td>—</td><td>Q3b(ii)</td><td></td></tr>
+      <tr><td>Sum / difference of independent normals</td><td>—</td><td>Q3c</td><td></td></tr>
+      <tr><td>Normal approximation to Binomial + continuity correction</td><td>—</td><td>Q4b</td><td></td></tr>
+      <tr><td><b>New in 2026 lectures:</b> chi-square, t, F, beta</td><td>—</td><td>—</td><td><span class="both">not yet examined</span></td></tr>
+    </table></div>
+    <div class="note">The 2026 syllabus has extra lectures on <b>chi-square, Student's t, F and beta</b> (Lesson 01 Part 1 and Lesson 07 Part 2). They haven't appeared in a past paper yet, so expect at least one short question on them this year.</div>
+  </div>
+
+  <div class="block">
+    <h2>Study flow</h2>
+    <ol class="steps">
+      <li><div><b>Lessons 1–2:</b> pdf, CDF, E, Var, MGF; Uniform with derivations of (a+b)/2 and (b−a)²/12. Lesson 1 practice + Week 2 practice.</div></li>
+      <li><div><b>Lesson 3:</b> Normal, standardising, the z-table forwards and backwards, empirical rule. Week 3 practice.</div></li>
+      <li><div><b>Lessons 4–5:</b> Normal approximation to Binomial/Poisson with ±0.5. Week 4 practice.</div></li>
+      <li><div><b>Lesson 6:</b> linear combinations of normals, sample mean, CLT. Week 5 practice.</div></li>
+      <li><div><b>Lesson 1 Part 1 + Lesson 7 Part 2:</b> exponential (incl. the proof from Poisson), memoryless, gamma, chi-square, t, F, beta. Do every worked example in these two files.</div></li>
+      <li><div><b>Papers:</b> 2024 timed → 2025 timed → predicted questions.</div></li>
+    </ol>
+  </div>
+
+  <div class="block">
+    <h2>Short notes</h2>
+    <div class="grid">
+      <div class="card"><h3>Any continuous X</h3>
+        <div class="row"><span>Valid pdf</span><span>f ≥ 0 · ∫f dx = 1</span></div>
+        <div class="row"><span>Probability</span><span>P(a&lt;X&lt;b) = ∫ₐᵇ f dx</span></div>
+        <div class="row"><span>CDF</span><span>F(x)=∫₋∞ˣ f · f = F′</span></div>
+        <div class="row"><span>Mean</span><span>∫ x f(x) dx</span></div>
+        <div class="row"><span>Variance</span><span>∫x²f dx − μ²</span></div>
+        <div class="row"><span>MGF</span><span>∫ eᵗˣ f(x) dx</span></div>
+        <div class="row"><span>P(X = c)</span><span>always 0</span></div>
+      </div>
+      <div class="card"><h3>Uniform U(a, b)</h3>
+        <div class="row"><span>pdf</span><span>1/(b−a), a ≤ x ≤ b</span></div>
+        <div class="row"><span>CDF</span><span>(x−a)/(b−a)</span></div>
+        <div class="row"><span>Mean</span><span>(a+b)/2</span></div>
+        <div class="row"><span>Variance</span><span>(b−a)²/12</span></div>
+        <div class="row"><span>P(c&lt;X&lt;d)</span><span>(d−c)/(b−a)</span></div>
+        <div class="row"><span>E(X²) (for proof)</span><span>(a²+ab+b²)/3</span></div>
+      </div>
+      <div class="card"><h3>Normal N(μ, σ²)</h3>
+        <div class="row"><span>Standardise</span><span>Z = (X−μ)/σ</span></div>
+        <div class="row"><span>Below</span><span>Φ(z)</span></div>
+        <div class="row"><span>Above</span><span>1 − Φ(z)</span></div>
+        <div class="row"><span>Negative z</span><span>Φ(−z) = 1 − Φ(z)</span></div>
+        <div class="row"><span>Find cut-off</span><span>x = μ + zσ</span></div>
+        <div class="row"><span>MGF</span><span>e^{μt + σ²t²/2}</span></div>
+      </div>
+      <div class="card"><h3>Empirical rule strip</h3>
+        <div class="row"><span>±1σ · ±2σ · ±3σ</span><span>68% · 95% · 99.7%</span></div>
+        <div class="row"><span>Slices from μ outward</span><span>34 · 13.5 · 2.35 · 0.15</span></div>
+        <div class="row"><span>Below μ−σ</span><span>16%</span></div>
+        <div class="row"><span>Above μ+2σ</span><span>2.5%</span></div>
+        <div class="row"><span>μ−2σ to μ+3σ</span><span>47.5 + 49.85 = 97.35%</span></div>
+      </div>
+      <div class="card"><h3>Combining normals (independent)</h3>
+        <div class="row"><span>X + Y</span><span>N(μ₁+μ₂, σ₁²+σ₂²)</span></div>
+        <div class="row"><span>X − Y</span><span>N(μ₁−μ₂, σ₁²+σ₂²)</span></div>
+        <div class="row"><span>aX + bY</span><span>N(aμ₁+bμ₂, a²σ₁²+b²σ₂²)</span></div>
+        <div class="row"><span>3X vs X₁+X₂+X₃</span><span>9σ² vs 3σ²</span></div>
+      </div>
+      <div class="card"><h3>Sample mean and CLT</h3>
+        <div class="row"><span>Normal population</span><span>X̄ ~ N(μ, σ²/n) exactly</span></div>
+        <div class="row"><span>Any population, n large</span><span>X̄ ≈ N(μ, σ²/n) (CLT)</span></div>
+        <div class="row"><span>Standard error</span><span>σ/√n</span></div>
+        <div class="row"><span>Sample size for SE = s</span><span>n = (σ/s)²</span></div>
+        <div class="row"><span>σ known?</span><span>use σ, not sample s</span></div>
+      </div>
+      <div class="card"><h3>Normal approximations</h3>
+        <div class="row"><span>Binomial, if np, nq ≥ 5</span><span>N(np, npq)</span></div>
+        <div class="row"><span>Poisson, λ large</span><span>N(λ, λ)</span></div>
+        <div class="row"><span>P(X = k)</span><span>k−0.5 &lt; Y &lt; k+0.5</span></div>
+        <div class="row"><span>P(X ≤ k) · P(X &lt; k)</span><span>Y &lt; k+0.5 · Y &lt; k−0.5</span></div>
+        <div class="row"><span>P(X ≥ k) · P(X &gt; k)</span><span>Y &gt; k−0.5 · Y &gt; k+0.5</span></div>
+      </div>
+      <div class="card"><h3>Exponential(λ)</h3>
+        <div class="row"><span>pdf</span><span>λe⁻λˣ, x ≥ 0</span></div>
+        <div class="row"><span>CDF</span><span>1 − e⁻λˣ</span></div>
+        <div class="row"><span>P(X &gt; x)</span><span>e⁻λˣ</span></div>
+        <div class="row"><span>Mean · Var</span><span>1/λ · 1/λ²</span></div>
+        <div class="row"><span>Memoryless</span><span>P(X&gt;s+t | X&gt;s) = P(X&gt;t)</span></div>
+        <div class="row"><span>"mean 15 min"</span><span>λ = 1/15 per min</span></div>
+      </div>
+      <div class="card"><h3>Gamma(α, λ)</h3>
+        <div class="row"><span>Meaning</span><span>wait until α-th event</span></div>
+        <div class="row"><span>Sum</span><span>α indep. Exp(λ) → Gamma(α,λ)</span></div>
+        <div class="row"><span>Mean · Var</span><span>α/λ · α/λ²</span></div>
+        <div class="row"><span>α = 1</span><span>Exponential</span></div>
+        <div class="row"><span>α = 2 CDF</span><span>1 − e⁻λᵗ(1 + λt)</span></div>
+      </div>
+      <div class="card"><h3>Chi-square, t, F</h3>
+        <div class="row"><span>χ²ᵥ</span><span>Gamma(ν/2, ½), mean ν, var 2ν</span></div>
+        <div class="row"><span>Z²</span><span>χ²₁</span></div>
+        <div class="row"><span>Sample variance</span><span>(n−1)S²/σ² ~ χ²ₙ₋₁</span></div>
+        <div class="row"><span>t statistic</span><span>(X̄−μ)/(S/√n) ~ tₙ₋₁</span></div>
+        <div class="row"><span>t shape</span><span>symmetric, fatter tails → Z as ν↑</span></div>
+        <div class="row"><span>F (equal σ²)</span><span>S₁²/S₂² ~ F(n₁−1, n₂−1)</span></div>
+      </div>
+      <div class="card"><h3>Beta(α, β) on (0,1)</h3>
+        <div class="row"><span>Mean</span><span>α/(α+β)</span></div>
+        <div class="row"><span>Variance</span><span>αβ/[(α+β)²(α+β+1)]</span></div>
+        <div class="row"><span>Beta(1,1)</span><span>U(0,1)</span></div>
+        <div class="row"><span>Used for</span><span>proportions</span></div>
+      </div>
+    </div>
+    <div class="note"><b>The exponential proof (2024 Q4a, 8 marks).</b> Let T = time to first event. T &gt; t means no events in [0, t], and the count in time t is Po(λt). So P(T &gt; t) = e⁻λᵗ(λt)⁰/0! = e⁻λᵗ. Then F(t) = 1 − e⁻λᵗ and f(t) = F′(t) = λe⁻λᵗ for t ≥ 0. Learn these four lines.</div>
+    <div class="note trap"><b>Traps:</b> (1) N(μ, σ²): "variance 9" means σ = 3. (2) Seconds vs minutes: 30 s = 0.5 min when λ is per minute. (3) For X − Y the variances still add. (4) Use the ±0.5 continuity correction every time you approximate a count. (5) Round only at the end.</div>
+  </div>
+
+  <div class="block">
+    <h2>Past paper answers</h2>
+    <h3>2024 paper</h3>
+    <div>
+      <details><summary>Q1 · pdf conditions, uniform proofs, rods 40–60 cm <span class="m">25 marks</span></summary><div class="ans">
+        <p>(a i) f(x) ≥ 0 for all x; ∫₋∞^∞ f(x)dx = 1; P(a ≤ X ≤ b) = ∫ₐᵇ f(x)dx. (a ii) E(X) = ∫x f dx; V(X) = E(X²) − [E(X)]²; M(t) = E(eᵗˣ) = ∫eᵗˣ f dx.</p>
+        <p>(b i) E(X) = ∫ₐᵇ x/(b−a) dx = (b²−a²)/[2(b−a)] = (a+b)/2. (b ii) E(X²) = (b³−a³)/[3(b−a)] = (a²+ab+b²)/3; minus [(a+b)/2]² gives (b−a)²/12.</p>
+        <p>(c) f(x) = 1/20 for 40 ≤ x ≤ 60. Mean <span class="res">= 50</span>, Var = 400/12 <span class="res">= 33.33</span>. P(50 &lt; X &lt; 60) = 10/20 <span class="res">= 0.5</span></p>
+      </div></details>
+      <details><summary>Q2 · Empirical rule, groceries; z-scores Sahan vs Ajith <span class="m">25 marks</span></summary><div class="ans">
+        <p>(a) P(μ−σ&lt;X&lt;μ+σ) ≈ 0.68; P(μ−2σ&lt;X&lt;μ+2σ) ≈ 0.95; P(μ−3σ&lt;X&lt;μ+3σ) ≈ 0.997.</p>
+        <p>(b) μ = 250, σ = 50. (i) 150–350 = μ ± 2σ <span class="res">→ 95%</span>. (ii) &lt; 200 = below μ − σ → (100−68)/2 <span class="res">= 16%</span>. (iii) μ ± 3σ <span class="res">= $100 to $400</span></p>
+        <p>(c i) The two programmes have different means and SDs, so raw scores can't be compared directly. A z-score shows how many SDs each person is above their own group's mean.</p>
+        <p>(c ii) Sahan: (85−75)/10 <span class="res">= 1.00</span>; Ajith: (80−70)/8 <span class="res">= 1.25</span>. (c iii) Ajith performed relatively better within his group.</p>
+      </div></details>
+      <details><summary>Q3 · Social media hours (CLT); sugar content <span class="m">25 marks</span></summary><div class="ans">
+        <p>(a i) Central Limit Theorem. (ii) Since n = 400 is large, X̄ is approximately normal with mean μ and variance σ²/n, whatever the population's shape. (iii) X̄ ~ N(μ, 4²/400) <span class="res">= N(μ, 0.04)</span>. (iv) 4/√n = 0.1 → √n = 40 → <span class="res">n = 1600</span></p>
+        <p>(b i) The population is normal with known σ = 3.5, so X̄ ~ N(μ, 3.5²/49) <span class="res">= N(μ, 0.25)</span> exactly. Use σ = 3.5, not s = 4. (ii) P(|X̄ − μ| ≤ 1.5) = P(|Z| ≤ 1.5/0.5 = 3) <span class="res">= 0.9974</span></p>
+      </div></details>
+      <details><summary>Q4 · Exponential proof; gamma; coffee shop <span class="m">25 marks</span></summary><div class="ans">
+        <p>(a i) See the four-line proof in the short notes. (a ii) λ = 2/min, 30 s = 0.5 min: P(T ≤ 0.5) = 1 − e⁻¹ <span class="res">= 0.63</span></p>
+        <p>(b) Exponential is Gamma with α = 1. The sum of α independent Exp(λ) waiting times is Gamma(α, λ), the waiting time until the α-th event.</p>
+        <p>(c) λ = 1/15 per minute; time until 2 customers T ~ Gamma(2, 1/15). Integrate by parts: P(T &lt; 20) = 1 − e⁻²⁰ᐟ¹⁵(1 + 20/15) <span class="res">= 0.38</span></p>
+      </div></details>
+    </div>
+    <h3>2025 paper</h3>
+    <div>
+      <details><summary>Q1 · 10 MCQs <span class="m">10 × 10</span></summary><div class="ans">
+        <div class="mcq"><span>i · b (mean)</span><span>ii · d (0)</span><span>iii · a (0.5)</span><span>iv · d (σ must be 1)</span><span>v · d (same)</span><span>vi · c (wider, flatter)</span><span>vii · e (50%)</span><span>viii · b (x−2)/4</span><span>ix · a (0.0771)</span><span>x · c (spread)</span></div>
+        <p class="small">ix: Φ(2.85) − Φ(1.41) = 0.9978 − 0.9207 = 0.0771.</p>
+      </div></details>
+      <details><summary>Q2a · f(x) = k(1 − x²), −1 ≤ x ≤ 1 <span class="m">50 marks</span></summary><div class="ans">
+        <p>(i) ∫₋₁¹ k(1−x²)dx = k(2 − 2/3) = 4k/3 = 1 → <span class="res">k = 3/4</span></p>
+        <p>(ii) Symmetric about 0 → <span class="res">E(X) = 0</span>. E(X²) = ¾∫₋₁¹(x² − x⁴)dx = ¾(2/3 − 2/5) = 1/5 → <span class="res">Var = 0.2</span></p>
+        <p>(iii) ¾[x − x³/3] from 0.25 to 0.75 = 35/128 <span class="res">= 0.2734</span></p>
+      </div></details>
+      <details><summary>Q2b · Glass panels U(7.4, 9.0) <span class="m">50 marks</span></summary><div class="ans">
+        <p>(i) f(x) = 1/1.6 = 0.625 for 7.4 ≤ x ≤ 9.0, else 0. (ii) Mean <span class="res">= 8.20 mm</span>, Var = 1.6²/12 <span class="res">= 0.21 mm²</span>. (iii) P(8.0 &lt; X &lt; 8.7) = 0.7/1.6 <span class="res">= 0.4375</span></p>
+      </div></details>
+      <details><summary>Q3a–b · Stats exam N(70, 8²); metal strips N(120, 10²) <span class="m">65 marks</span></summary><div class="ans">
+        <p>(a i) 54 = μ − 2σ, 94 = μ + 3σ → 47.5% + 49.85% <span class="res">= 97.35%</span>. (a ii) 86 = μ + 2σ → 2.5% × 250 <span class="res">≈ 6 students</span></p>
+        <p>(b i) P(X &gt; 126) = P(Z &gt; 0.6) = 1 − 0.7257 <span class="res">= 0.2743</span></p>
+        <p>(b ii) P(X &lt; k) = 0.09 → Φ(z) = 0.09 → z = −1.34 (from Φ(1.34) = 0.9099). k = 120 − 1.34×10 <span class="res">= 106.6 cm</span></p>
+      </div></details>
+      <details><summary>Q3c · Sara at the theme park (variances 9 and 4) <span class="m">35 marks</span></summary><div class="ans">
+        <p>W ~ N(20, 9), R ~ N(10, 4), independent.</p>
+        <p>(i) T = W + R ~ N(30, 13), σ = 3.606. P(T &gt; 40) = P(Z &gt; 2.77) <span class="res">= 0.0028</span></p>
+        <p>(ii) D = W − R ~ N(10, 13) (variances add). P(D &lt; 8) = P(Z &lt; −0.55) <span class="res">= 0.29</span></p>
+      </div></details>
+      <details><summary>Q4 · Helpdesk λ = 4/min; A-grades with normal approximation <span class="m">100 marks</span></summary><div class="ans">
+        <p>(a i) 15 s = 0.25 min, 45 s = 0.75 min: e⁻¹ − e⁻³ <span class="res">= 0.32</span>. (a ii) 50 s = 5/6 min: e⁻¹⁰ᐟ³ <span class="res">= 0.0357</span></p>
+        <p>(b i) 30/100 = 0.3. (ii) X ~ B(500, 0.3). (iii) np = 150 ≥ 5 and nq = 350 ≥ 5 → Normal approximation N(150, 105) with continuity correction.</p>
+        <p>(b iv) P(X &gt; 180) ≈ P(Y &gt; 180.5) = P(Z &gt; 30.5/10.25 = 2.98) <span class="res">= 0.0015</span></p>
+      </div></details>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Predicted questions for practice</h2>
+    <div>
+      <details><summary>Waiting time for a bus is exponential with mean 10 min. You've waited 5 min. P(you wait more than 5 more)?</summary><div class="ans">
+        <p>Memoryless: P(X &gt; 10 | X &gt; 5) = P(X &gt; 5) = e⁻⁵ᐟ¹⁰ = <b>0.607</b>.</p>
+      </div></details>
+      <details><summary>Calls arrive at 2 per minute. X = time until the 3rd call. Distribution, mean, variance?</summary><div class="ans">
+        <p>X ~ Gamma(α = 3, λ = 2). Mean = 3/2 = 1.5 min, Var = 3/4 = 0.75.</p>
+      </div></details>
+      <details><summary>Defect proportion X ~ Beta(2, 8). Find the mean and SD.</summary><div class="ans">
+        <p>Mean = 2/10 = 0.2. Var = (2·8)/(10²·11) = 0.01455 → SD = <b>0.121</b>.</p>
+      </div></details>
+      <details><summary>n = 21 from a normal population with σ² = 10. Find c with P(S² &gt; c) = 0.05.</summary><div class="ans">
+        <p>20S²/10 = 2S² ~ χ²₂₀. χ²₀.₀₅,₂₀ = 31.41 → 2c = 31.41 → <b>c = 15.71</b>.</p>
+      </div></details>
+      <details><summary>n = 9 from a normal population with μ = 50 gives x̄ = 53, s = 6. Find the t-value and roughly P(T &gt; t).</summary><div class="ans">
+        <p>t = (53 − 50)/(6/3) = 1.5 with 8 df. From the table, t₀.₁₀ = 1.397 and t₀.₀₅ = 1.860, so P(T &gt; 1.5) is between 0.05 and 0.10 (≈ 0.086).</p>
+      </div></details>
+      <details><summary>Help desk calls are Po(36) per hour. P(more than 40 calls) by normal approximation?</summary><div class="ans">
+        <p>N(36, 36), σ = 6. P(X &gt; 40) ≈ P(Y &gt; 40.5) = P(Z &gt; 0.75) = 1 − 0.7734 = <b>0.2266</b>.</p>
+      </div></details>
+      <details><summary>X ~ U(0, 10). A sample of 48 is taken. P(X̄ &gt; 5.5)?</summary><div class="ans">
+        <p>μ = 5, σ² = 100/12 = 8.333. X̄ ≈ N(5, 8.333/48 = 0.1736), SE = 0.4167. P(Z &gt; 1.2) = <b>0.1151</b>.</p>
+      </div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DA 1014 ======================= -->
+<section class="view" data-s="da1014" id="v-da1014" hidden>
+  <div class="head">
+    <div class="eyebrow">DA 1014 · Information Retrieval and Communication Skills</div>
+    <h1>Words, stories and search</h1>
+    <div class="chips"><span class="chip">2 hours</span><span class="chip">Q1–Q2: 24 MCQs × 2 marks</span><span class="chip">Q3 comms scenario · Q4 IR</span><span class="chip">Final 50% · group presentation 30%</span></div>
+  </div>
+
+  <div class="block">
+    <h2>What the exam keeps asking</h2>
+    <p>Many MCQs are <span class="hl">copied word for word</span> between 2024 and 2025. Learn the answers below and you have roughly a third of the paper secured.</p>
+    <div class="tblwrap"><table>
+      <tr><th>Topic</th><th>2024</th><th>2025</th><th></th></tr>
+      <tr><td>Basic Communication Model (5 parts, noise, false statement)</td><td>MCQ 1a · Q3a</td><td>MCQ 1b, 1c, 1f</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Channels n(n−1)/2</td><td>12 parties → 66</td><td>11 parties → 55</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Core communication skills; EQ components</td><td>MCQ 1d, 1e</td><td>MCQ 1a, 1d, 1h, 2a</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Data storytelling (false statement, audience, purpose)</td><td>MCQ 1g–l, 2a–b, 2k</td><td>MCQ 1e, 1i, 2b–d</td><td><span class="both">both years</span></td></tr>
+      <tr><td>High vs low context; cross-cultural strategy</td><td>MCQ 2h–j · Q3b</td><td>MCQ 1k–l, 2i, 2l · Q3b</td><td><span class="both">both years</span></td></tr>
+      <tr><td>IR definition, evaluation purpose, MIR</td><td>MCQ 2c–e</td><td>MCQ 2f–h, 2j–k</td><td><span class="both">both years</span></td></tr>
+      <tr><td>Tokens, types, terms</td><td>MCQ 2f</td><td>Q4a–b</td><td><span class="both">both years</span></td></tr>
+      <tr><td>IR evaluation metrics + challenges</td><td>Q4c (names, challenges)</td><td>Q4c (calculate P, R, P@k, R@k, AP)</td><td><span class="both">both years</span></td></tr>
+      <tr><td>IR system components; term-document matrix challenges</td><td>Q4a–b</td><td>—</td><td></td></tr>
+      <tr><td>Synchronous vs asynchronous; push/pull</td><td>—</td><td>MCQ 1g, 1k · Q3a</td><td></td></tr>
+      <tr><td>Persuasion: ethos / logos / pathos</td><td>—</td><td>MCQ 1j</td><td></td></tr>
+    </table></div>
+  </div>
+
+  <div class="block">
+    <h2>Study flow</h2>
+    <ol class="steps">
+      <li><div><b>Lecture 01:</b> communication dimensions, 10 core skills, the Basic Communication Model, noise, channels formula, push/pull/interactive.</div></li>
+      <li><div><b>Lecture 02:</b> ethical communication principles, the 5 EQ components with scenarios, listening.</div></li>
+      <li><div><b>Lecture 03:</b> data viz/storytelling, the 6 steps, exploratory vs explanatory, audience, live vs written, slidument.</div></li>
+      <li><div><b>Lecture 04:</b> 7 storytelling tips, persuasion (4 steps, 5 audience styles, ethos/logos/pathos), Culture Map 8 scales, high/low context, task vs relationship trust.</div></li>
+      <li><div><b>Lecture 05 (IR):</b> highest-value lecture for Q4. Do the token/type/term and metric calculations by hand until they're automatic.</div></li>
+      <li><div><b>Papers:</b> do both MCQ sets cold, check against the answers below, then write timed answers for Q3 and Q4.</div></li>
+    </ol>
+  </div>
+
+  <div class="block">
+    <h2>Short notes · Communication</h2>
+    <div class="grid">
+      <div class="card"><h3>Basic Communication Model</h3>
+        <div class="row"><span>5 components</span><span>Sender, Message, Medium, Receiver, Feedback</span></div>
+        <div class="row"><span>5 steps</span><span>Encode → Transmit → Decode → Acknowledge → Feedback</span></div>
+        <div class="row"><span>Noise</span><span>anything that distorts: jargon, distance, tech, timing, culture</span></div>
+        <div class="row"><span>Acknowledge</span><span>≠ agree</span></div>
+        <div class="row"><span>Channels</span><span>n(n−1)/2</span></div>
+      </div>
+      <div class="card"><h3>Core communication skills</h3>
+        <p class="small">Questioning/probing · Educating · Fact-finding · Setting and managing expectations · Persuading · Motivating · Coaching · Negotiating · Resolving conflict · Summarising and next steps.</p>
+        <p class="small"><b>Not a skill:</b> "showcasing language proficiency / self-promotion".</p>
+      </div>
+      <div class="card"><h3>EQ: 5 components</h3>
+        <div class="row"><span>Self-awareness</span><span>know your own emotions</span></div>
+        <div class="row"><span>Self-regulation</span><span>control reactions</span></div>
+        <div class="row"><span>Motivation</span><span>inner drive</span></div>
+        <div class="row"><span>Empathy</span><span>read others' moods and cues</span></div>
+        <div class="row"><span>Social skills</span><span>conflict, consensus, vision</span></div>
+        <p class="small"><b>Not EQ:</b> rational thinking / logic.</p>
+      </div>
+      <div class="card"><h3>Methods and timing</h3>
+        <div class="row"><span>Interactive</span><span>two-way, real time</span></div>
+        <div class="row"><span>Push</span><span>sent to people (email, memo)</span></div>
+        <div class="row"><span>Pull</span><span>people fetch it (SharePoint, intranet)</span></div>
+        <div class="row"><span>Synchronous</span><span>complex, urgent, needs consensus</span></div>
+        <div class="row"><span>Asynchronous</span><span>routine broadcast, time zones, audit trail</span></div>
+      </div>
+      <div class="card"><h3>Data storytelling</h3>
+        <div class="row"><span>Formula</span><span>Data + Visuals + Narrative</span></div>
+        <div class="row"><span>Type</span><span>Explanatory (not exploratory)</span></div>
+        <div class="row"><span>6 steps</span><span>Context → Visual → Declutter → Focus attention → Think like a designer → Consistent story</span></div>
+        <div class="row"><span>Preattentive</span><span>colour, size, position to highlight the key point</span></div>
+        <div class="row"><span>Cognitive load</span><span>reduce it</span></div>
+        <div class="row"><span>Slidument</span><span>slide + document; not print-only</span></div>
+      </div>
+      <div class="card"><h3>7 storytelling tips</h3>
+        <p class="small">One point per slide · title states the story · understood in 15 seconds · colour for contrast · consistent formatting · don't fight conventions (red = bad, green = good) · use comparisons (history, benchmarks, like-for-like).</p>
+      </div>
+      <div class="card"><h3>Persuasion</h3>
+        <div class="row"><span>4 steps</span><span>Audience → Occasion → Ask → Tools</span></div>
+        <div class="row"><span>Styles</span><span>Charismatic, Thinker, Skeptic, Follower, Controller</span></div>
+        <div class="row"><span>Ethos</span><span>credibility (licence, years, citations)</span></div>
+        <div class="row"><span>Logos</span><span>logic, data, charts</span></div>
+        <div class="row"><span>Pathos</span><span>emotion, stories, photos</span></div>
+      </div>
+      <div class="card"><h3>Cross-cultural</h3>
+        <div class="row"><span>Low-context</span><span>explicit, direct (US, Germany, Canada, NL)</span></div>
+        <div class="row"><span>High-context</span><span>implicit, read between lines (Japan, China, India)</span></div>
+        <div class="row"><span>Most misunderstanding</span><span>two DIFFERENT high-context cultures</span></div>
+        <div class="row"><span>Trust</span><span>task-based vs relationship-based</span></div>
+        <div class="row"><span>Reasoning</span><span>principles-first vs applications-first</span></div>
+        <div class="row"><span>Culture Map (8)</span><span>Communicating, Evaluating, Persuading, Leading, Deciding, Trusting, Disagreeing, Scheduling</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Short notes · Information Retrieval</h2>
+    <div class="grid">
+      <div class="card"><h3>IR system: 5 components</h3>
+        <div class="row"><span>Document collection</span><span>what can be retrieved</span></div>
+        <div class="row"><span>Indexing component</span><span>maps terms → documents</span></div>
+        <div class="row"><span>Query processor</span><span>analyses and prepares the query</span></div>
+        <div class="row"><span>Ranking algorithm</span><span>scores relevance (e.g. BM25)</span></div>
+        <div class="row"><span>User interface</span><span>queries in, results + feedback out</span></div>
+      </div>
+      <div class="card"><h3>Token · Type · Term</h3>
+        <div class="row"><span>Token</span><span>every occurrence of a word</span></div>
+        <div class="row"><span>Type</span><span>each distinct token, counted once</span></div>
+        <div class="row"><span>Term</span><span>normalised type (lowercase, stemmed); the index entry</span></div>
+        <div class="row"><span>"The dog barked at the dog."</span><span>6 tokens · 4 types · 4 terms</span></div>
+      </div>
+      <div class="card"><h3>Term-document incidence matrix</h3>
+        <div class="row"><span>Rows · cols</span><span>terms · documents, cells 1/0</span></div>
+        <div class="row"><span>Boolean</span><span>AND, OR, NOT on bit rows</span></div>
+        <p class="small"><b>Challenges:</b> huge and sparse (storage) · slow to scan · doesn't scale or update well · no term frequency, so no ranking · no semantics. <b>Fix:</b> inverted index (dictionary + posting lists).</p>
+      </div>
+      <div class="card"><h3>Evaluation metrics</h3>
+        <div class="row"><span>Precision</span><span>relevant retrieved / retrieved</span></div>
+        <div class="row"><span>Recall</span><span>relevant retrieved / all relevant</span></div>
+        <div class="row"><span>F1</span><span>2PR/(P+R)</span></div>
+        <div class="row"><span>P@k</span><span>relevant in top k / k</span></div>
+        <div class="row"><span>R@k</span><span>relevant in top k / all relevant</span></div>
+        <div class="row"><span>AP</span><span>mean of P@k at each relevant rank</span></div>
+        <div class="row"><span>MAP</span><span>mean of AP over queries</span></div>
+        <div class="row"><span>MRR</span><span>mean of 1/rank of first relevant</span></div>
+      </div>
+      <div class="card"><h3>Evaluation challenges</h3>
+        <p class="small">Relevance judgements are subjective · query ambiguity · precision–recall trade-off · diversity of user needs · system performance vs user satisfaction.</p>
+        <p class="small"><b>Not an evaluation factor:</b> download speed, database size, bandwidth.</p>
+      </div>
+      <div class="card"><h3>Multimedia IR (MIR)</h3>
+        <p class="small">Retrieves images, audio, video by analysing content features and semantic meaning, then ranks results. Components: data types, feature extraction (low-level → high-level), query mechanisms (text / content / multimodal), search techniques, filtering and ranking. Harder than text IR: semantic gap, high dimensionality, storage. GEMINI = feature vectors + similarity search.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Past paper answers</h2>
+    <p class="small">MCQ answers are my best judgement from the lecture notes, not an official key. Options shown by number. 2025 Q2b–d use chart images I couldn't read from the PDF text, so check those yourself against the "storytelling tips" (one highlight colour, no pie/3D charts).</p>
+    <h3>2024 paper</h3>
+    <div>
+      <details><summary>Q1 · 12 MCQs <span class="m">24 marks</span></summary><div class="ans">
+        <div class="mcq"><span>a · 5 (none false)</span><span>b · 4</span><span>c · 3 (66)</span><span>d · 1</span><span>e · 3</span><span>f · 3</span><span>g · 2</span><span>h · 2</span><span>i · 5</span><span>j · 5</span><span>k · 4</span><span>l · 3</span></div>
+      </div></details>
+      <details><summary>Q2 · 12 MCQs <span class="m">24 marks</span></summary><div class="ans">
+        <div class="mcq"><span>a · 2</span><span>b · 2</span><span>c · 5 (all correct)</span><span>d · 2</span><span>e · 3</span><span>f · 4 (6, 4, 4)</span><span>g · 4</span><span>h · 2</span><span>i · 3 (C)</span><span>j · 2</span><span>k · 2</span><span>l · 4</span></div>
+        <p class="small">h: statement 2 swaps the countries (Japan and India are high-context). g: the Culture Map "Persuading" scale is principles-first vs applications-first.</p>
+      </div></details>
+      <details><summary>Q3a · WhatsApp → Teams scenario: the 5 model components <span class="m">10 marks</span></summary><div class="ans">
+        <ul>
+          <li><b>Sender:</b> the manager, who encodes the need to discuss design changes.</li>
+          <li><b>Message:</b> "We need to discuss changes… call me on Teams."</li>
+          <li><b>Medium/channel:</b> WhatsApp text (then a Microsoft Teams call).</li>
+          <li><b>Receiver:</b> you, who decode the message.</li>
+          <li><b>Feedback:</b> the automatic read receipt (acknowledgement), then your Teams call (response).</li>
+        </ul>
+      </div></details>
+      <details><summary>Q3b · Four strategies for a multicultural, multi-time-zone team <span class="m">16 marks</span></summary><div class="ans">
+        <p>For each strategy, name it, explain it, and say which problem it solves (culture, collaboration, time zones or styles).</p>
+        <ol>
+          <li><b>Team communication charter with low-context ground rules:</b> agree on channels, response times and written recaps after every meeting. Removes ambiguity between direct and indirect communicators.</li>
+          <li><b>Build trust and relationships early:</b> introductions, virtual coffee, one-to-ones. Relationship-based cultures need trust before they'll raise issues.</li>
+          <li><b>Mix synchronous and asynchronous work:</b> rotate meeting times so no region always suffers, and keep a shared hub (Teams/SharePoint) with a searchable record.</li>
+          <li><b>Cultural awareness and a standard feedback approach:</b> use the Culture Map, treat people as individuals, and agree how critique is given. Prevents offence and missed messages.</li>
+        </ol>
+      </div></details>
+      <details><summary>Q4 · IR model, incidence matrix challenges, evaluation <span class="m">26 marks</span></summary><div class="ans">
+        <p>(a) The 5 components card above, with one line each.</p>
+        <p>(b) Any two: high storage and sparsity (mostly zeros); slow processing (scan rows); poor scalability and updates; no term frequency, so no ranking.</p>
+        <p>(c i) Precision, Recall, F1-score (also P@k, MAP, NDCG, MRR). (c ii) Subjective relevance judgements; query ambiguity; precision–recall trade-off (also diversity of user needs). Explain each in 1–2 lines.</p>
+      </div></details>
+    </div>
+    <h3>2025 paper</h3>
+    <div>
+      <details><summary>Q1 · 12 MCQs <span class="m">24 marks</span></summary><div class="ans">
+        <div class="mcq"><span>a · 4</span><span>b · 1</span><span>c · 5</span><span>d · 4</span><span>e · 3</span><span>f · 4</span><span>g · 2 (Pull)</span><span>h · 2 (Empathy)</span><span>i · 5</span><span>j · 4 (Ethos)</span><span>k · 4</span><span>l · 2</span></div>
+      </div></details>
+      <details><summary>Q2 · 12 MCQs <span class="m">24 marks</span></summary><div class="ans">
+        <div class="mcq"><span>a · 5 (Social)</span><span>b–d · charts</span><span>e · 3 (55)</span><span>f · 2</span><span>g · 2</span><span>h · 3</span><span>i · 3 (C)</span><span>j · 5</span><span>k · 5</span><span>l · 3</span></div>
+      </div></details>
+      <details><summary>Q3a · Pricing decision vs documentation bug: sync or async? <span class="m">6 marks</span></summary><div class="ans">
+        <p><b>Pricing → Synchronous</b> (video meeting). It's high-stakes and complex, and needs live debate, immediate consensus and non-verbal cues between three leaders. Pick a time that is fair across Asia, Europe and North America, then send a written summary.</p>
+        <p><b>Bug notice → Asynchronous</b> (email, ticket or channel post). It's a routine one-way broadcast to 30 developers across time zones with little discussion. People reply in their own time and there is a written record of who will fix it.</p>
+      </div></details>
+      <details><summary>Q3b · Canadian manager and Japanese supplier <span class="m">16 marks</span></summary><div class="ans">
+        <p>(i) <b>Low-context:</b> meaning is in the explicit words; communication is direct, precise and literal. <b>High-context:</b> meaning sits in context, relationships, tone and what is left unsaid; communication is indirect.</p>
+        <p>(ii) The Canadian (low-context) read the reply literally: "we'll do our best" sounded like yes. To the Japanese supplier (high-context), "very difficult" is a polite no, said to save face and keep harmony. The manager missed the implicit message and gave the team false assurance.</p>
+        <p>(iii) (1) Ask open questions instead of yes/no ("What date can you realistically guarantee?"). (2) Learn and listen for high-context signals: "difficult" or "we'll try" mean a risk or a no; follow up by phone or video to read cues. (3) Confirm in writing and paraphrase back, and offer face-saving options (alternative dates or partial delivery), or work through a trusted local liaison.</p>
+      </div></details>
+      <details><summary>Q4a–b · Token / type / term with the sample text <span class="m">10 marks</span></summary><div class="ans">
+        <p>(a) Definitions as in the IR card. The distinction: tokens count every occurrence, types drop repeats, terms also merge variants through normalisation (lowercasing, stemming) and are what the index stores.</p>
+        <p>Text: "Data analysis improves data driven decisions. Improved analysis helps organizations make better decisions." = <b>13 tokens</b>.</p>
+        <p>(b i) Types (exact forms): Data, analysis, improves, data, driven, decisions, Improved, helps, organizations, make, better = <b>11</b>. If you treat "Data"/"data" as one type, it's 10. State your assumption.</p>
+        <p>(b ii) Terms (lowercased + stemmed): data, analysis, improve, drive, decision, help, organization, make, better = <b>9</b>.</p>
+      </div></details>
+      <details><summary>Q4c · Ranked list Y N Y N Y Y, 5 relevant in collection <span class="m">16 marks</span></summary><div class="ans">
+        <p>Retrieved = 6, relevant retrieved = 4, total relevant = 5.</p>
+        <p>(i) Precision = 4/6 <span class="res">= 0.667</span> (ii) Recall = 4/5 <span class="res">= 0.80</span> (iii) P@3 = 2/3 <span class="res">= 0.667</span> (iv) R@6 = 4/5 <span class="res">= 0.80</span></p>
+        <p>(v) Precision at each relevant rank: rank 1 = 1/1, rank 3 = 2/3, rank 5 = 3/5, rank 6 = 4/6. Sum = 2.933. The lecture divides by the relevant items in the top K (4): AP <span class="res">= 0.733</span>. Some texts divide by all 5 relevant (0.587), so write the formula you used.</p>
+      </div></details>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Predicted questions for practice</h2>
+    <div>
+      <details><summary>Docs: 1 "Silva lives in Galle", 2 "Smith lives in New York", 3 "Silva and Smith met in London". Silva AND NOT Smith?</summary><div class="ans">
+        <p>Silva = 101, Smith = 011 → NOT Smith = 100. 101 AND 100 = 100 → <b>Doc 1</b>.</p>
+      </div></details>
+      <details><summary>Precision 0.6, recall 0.8. F1?</summary><div class="ans"><p>2(0.6)(0.8)/(1.4) = <b>0.686</b>.</p></div></details>
+      <details><summary>First relevant result is at rank 1, 3 and 2 for three queries. MRR?</summary><div class="ans"><p>(1 + 1/3 + 1/2)/3 = <b>0.611</b>.</p></div></details>
+      <details><summary>Why is an inverted index better than an incidence matrix?</summary><div class="ans"><p>It stores only the documents where each term appears (compact), jumps straight to posting lists (fast), handles Boolean and ranked retrieval, and can store term frequency and positions.</p></div></details>
+      <details><summary>A skeptical finance director wants proof before approving your proposal. Which audience style and which persuasion tools?</summary><div class="ans"><p>Skeptic (or Thinker): establish credibility fast with real examples and data. Use <b>Ethos</b> (your credentials, audit) and <b>Logos</b> (cost figures, ROI). Make a clear, low-risk ask.</p></div></details>
+      <details><summary>An analyst emails a jargon-heavy report to a non-technical VP at 4:55 pm on Friday; it's ignored. Where did the model break, and name two types of noise.</summary><div class="ans"><p>Encoding (too technical, vague subject) and channel/timing (async email for an urgent decision). Noise: semantic (jargon) and timing/channel. Fix: plain-language summary of the impact and the action needed, by call or meeting.</p></div></details>
+      <details><summary>List the 6 steps of data storytelling and explain "exploratory vs explanatory".</summary><div class="ans"><p>Understand context → choose an appropriate visual → eliminate clutter → focus attention → think like a designer → tell a consistent story. Exploratory = finding patterns in data; explanatory = communicating a known insight and its causes. Data storytelling is explanatory.</p></div></details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  var views=["plan","da1011","da1013","da1014"];
+  function show(){
+    var h=(location.hash||"#plan").slice(1); if(views.indexOf(h)<0) h="plan";
+    views.forEach(function(v){ document.getElementById("v-"+v).hidden=(v!==h); });
+    document.querySelectorAll("nav.tabs a").forEach(function(a){
+      if(a.dataset.v===h) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+    });
+    var acc={plan:"--plan",da1011:"--c1011",da1013:"--c1013",da1014:"--c1014"}[h];
+    document.querySelector("header.top").style.setProperty("--accent","var("+acc+")");
+  }
+  window.addEventListener("hashchange",function(){show();window.scrollTo(0,0);});
+  show();
+
+  var plan=[
+    ["s11","DA 1011","Basics, MGF, uniform","Lecture 1 + Tutorial 1. Then sit 2025 Q1–Q2 (MCQ + short answers) as a 45-minute check of where you stand."],
+    ["s11","DA 1011","Bernoulli, Binomial, Poisson","Lectures 2–3. Revision 1 exercises 1, 4, 5, 6. Practise the two-stage batch question (2024 Q2a, 2025 Q3 I)."],
+    ["s11","DA 1011","Hypergeometric, Geometric, Negative Binomial","Lectures 4–5. 2024 Q2b and Q3c. Drill the 'k-th trial → failures' conversion."],
+    ["s11","DA 1011","Multinomial, joint, marginal, covariance","Lectures 6–7. 2024 Q4 and 2025 Q4 until you can do them without notes."],
+    ["s11","DA 1011","Full 2024 paper, timed","2 hours, then mark with this guide. Write an errors list. Redo the wrong ones tomorrow morning."],
+    ["s13","DA 1013","pdf basics, find k, uniform","Lessons 1–2, Lesson 1 practice, Week 2 practice. Write out the uniform mean/variance proof twice."],
+    ["s13","DA 1013","Normal, empirical rule, z-table","Lesson 3, Week 3 practice. Forward and backward z lookups; 2024 Q2, 2025 Q3a–b."],
+    ["s13","DA 1013","Approximations, combining normals, CLT","Lessons 4–6, Week 4–5 practice. 2024 Q3, 2025 Q3c, Q4b."],
+    ["s13","DA 1013","Exponential, gamma, χ², t, F, beta","Lesson 01 Part 1 and Lesson 07 Part 2. Memorise the exponential proof. Do the predicted questions."],
+    ["s13","DA 1013","Both papers, timed","2024 in the morning, 2025 in the afternoon. Mark, then add to the errors list."],
+    ["s14","DA 1014","Communication basics, ethics, EQ","Lectures 01–02. Make flash cards: model parts, 10 skills, 5 EQ parts, push/pull, sync/async."],
+    ["s14","DA 1014","Storytelling, persuasion, cross-cultural","Lectures 03–04. Flash cards: 6 steps, 7 tips, ethos/logos/pathos, 5 styles, Culture Map, high/low context."],
+    ["s14","DA 1014","Information Retrieval","Lecture 05. Hand-calculate tokens/types/terms, P, R, P@k, R@k, AP, F1, MRR. Then all 48 MCQs from both papers."],
+    ["sx","All","Errors list + formula sheets","Rewrite the DA 1011 and DA 1013 formula sheets from memory. Redo every past-paper question you got wrong. DA 1014 MCQ blitz."]
+  ];
+  var KEY="sem2-plan-v1", done={};
+  try{ done=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ done={}; }
+  var box=document.getElementById("days"), prog=document.getElementById("prog");
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(done)); }catch(e){} }
+  function count(){ var n=0; for(var k in done) if(done[k]) n++; prog.textContent=n+" of "+plan.length+" days done"; }
+  plan.forEach(function(p,i){
+    var row=document.createElement("label"); row.className="day"+(done[i]?" done":"");
+    var cb=document.createElement("input"); cb.type="checkbox"; cb.id="day-"+(i+1); cb.checked=!!done[i];
+    cb.addEventListener("change",function(){ done[i]=cb.checked; row.classList.toggle("done",cb.checked); save(); count(); });
+    var d=document.createElement("span"); d.className="d"; d.textContent="Day "+(i+1);
+    var t=document.createElement("span"); t.className="t";
+    t.innerHTML='<span class="sub '+p[0]+'">'+p[1]+'</span><b>'+p[2]+'</b><br><span class="small">'+p[3]+'</span>';
+    row.appendChild(cb); row.appendChild(d); row.appendChild(t); box.appendChild(row);
+  });
+  count();
+})();
+</script>

@@ -5,6 +5,7 @@
   const KEY = "ada-monitor-v1";
   const D = window.DEGREE || { subjects: [] };
   const TT = window.TIMETABLE || [];
+  const MATS = window.MATERIALS || [];
   const P = window.PERSONAL || null;
   const GP = { "A+": 4, "A": 4, "A-": 3.7, "B+": 3.3, "B": 3, "B-": 2.7, "C+": 2.3, "C": 2, "C-": 1.7, "D+": 1.3, "D": 1, "E": 0 };
   const GRADES = ["", "A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "E", "AB"];
@@ -261,9 +262,34 @@
     </div>`;
   }
 
+
+  // ---------- materials ----------
+  const TOPN = { "Admin": "Admin & handbook", "Year 1": "Year 1 overview (roadmap, tracker, important info)", "S1-P1": "Semester 1 · Part 1", "S1-P2": "Semester 1 · Part 2", "S2-P1": "Semester 2 · Part 1", "S2-P2": "Semester 2 · Part 2" };
+  const mb = (n) => n > 1e6 ? (n / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB";
+  const href = (p) => p.split("/").map(encodeURIComponent).join("/");
+  let matQ = "";
+  function materials() {
+    const q = matQ.toLowerCase().split(/\s+/).filter(Boolean);
+    const list = MATS.filter((f) => q.every((w) => (f.path).toLowerCase().includes(w)));
+    $("#mat-sum").textContent = `${MATS.length} files · ${mb(MATS.reduce((n, f) => n + f.size, 0))}` + (q.length ? ` · ${list.length} match` : "");
+    const tops = ["S2-P2", "S2-P1", "S1-P2", "S1-P1", "Year 1", "Admin"].filter((t) => list.some((f) => f.top === t));
+    $("#mat").innerHTML = tops.map((t) => {
+      const inTop = list.filter((f) => f.top === t);
+      const groups = [...new Set(inTop.map((f) => f.group || "(general)"))];
+      return `<details class="mtop" ${q.length || t === "S2-P2" ? "open" : ""}><summary>${esc(TOPN[t] || t)}</summary>` + groups.map((g) => {
+        const fs = inTop.filter((f) => (f.group || "(general)") === g);
+        const secs = [...new Set(fs.map((f) => f.section))];
+        return `<details class="msub" ${q.length ? "open" : ""}><summary>${esc(g)}<span>${fs.length} files · ${mb(fs.reduce((n, f) => n + f.size, 0))}</span></summary>` +
+          secs.map((s) => (s ? `<div class="msec">${esc(s)}</div>` : "") + fs.filter((f) => f.section === s).map((f) =>
+            `<div class="mfile"><a href="${href(f.path)}" target="_blank" rel="noopener">${esc(f.name.replace(/\.[^.]+$/, ""))}</a><span class="ext">${esc((f.name.split(".").pop() || "").toUpperCase())}</span><a class="sz" href="${href(f.path)}" download>${mb(f.size)} ↓</a></div>`).join("")).join("") + `</details>`;
+      }).join("") + `</details>`;
+    }).join("") || `<div class="card empty">No files match.</div>`;
+  }
+  document.addEventListener("input", (e) => { if (e.target.id === "mat-q") { matQ = e.target.value; materials(); } });
+
   // ---------- shell ----------
   function navCount() { const T = totals(); $("#nav-open").textContent = T.tasks - T.done; }
-  const VIEWS = { overview, milestones, subjects, timetable, guide };
+  const VIEWS = { overview, milestones, subjects, timetable, guide, materials };
   function route() {
     const v = (location.hash || "#overview").slice(1); const name = v in VIEWS ? v : "overview";
     for (const k in VIEWS) $("#v-" + k).hidden = k !== name;

@@ -1,0 +1,569 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Sem 2 Cram Kit</title>
+<style>
+/* Layout: sticky tab bar up top; each subject a scroll of callout-cards on a warm ink page */
+:root{
+  --bg:#f3f1ec; --panel:#fbfaf7; --ink:#20242b; --muted:#5d6370;
+  --line:#d9d4ca; --accent:#3b4cc0; --accent-soft:#e6e8fa;
+  --amber:#b2740d; --amber-soft:#fbeccb; --green:#2f7d4f; --green-soft:#dbeede;
+  --rose:#b03a4a; --rose-soft:#f7dce0;
+  --f-display:"Georgia","Times New Roman",serif;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#161922; --panel:#1f2430; --ink:#e9ebf0; --muted:#9aa2b1;
+  --line:#333a49; --accent:#99a6ff; --accent-soft:#242a44;
+  --amber:#e0a84a; --amber-soft:#39301c; --green:#7fcf9c; --green-soft:#1d3024;
+  --rose:#f0909d; --rose-soft:#3a2026; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#161922; --panel:#1f2430; --ink:#e9ebf0; --muted:#9aa2b1;
+  --line:#333a49; --accent:#99a6ff; --accent-soft:#242a44;
+  --amber:#e0a84a; --amber-soft:#39301c; --green:#7fcf9c; --green-soft:#1d3024;
+  --rose:#f0909d; --rose-soft:#3a2026; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);line-height:1.55;font-size:16px}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--panel)}
+
+header.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.masthead{padding-block:18px 10px}
+.masthead h1{font-family:var(--f-display);font-size:clamp(1.5rem,5vw,2.1rem);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.masthead p{margin:.25rem 0 0;color:var(--muted);font-size:.92rem}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.tabrow{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+.tabrow::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--muted);
+  font:inherit;font-weight:600;font-size:.86rem;padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .tab[aria-selected="true"],
+:root:not([data-theme="light"]) .tab[aria-selected="true"]{color:#12141c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tab[aria-selected="true"]{color:#12141c}}
+
+main{padding-block:22px 60px}
+section[role="tabpanel"]{display:flex;flex-direction:column;gap:18px}
+h2.sec{font-family:var(--f-display);font-size:1.5rem;margin:14px 0 0;text-wrap:balance}
+h2.sec:first-child{margin-top:0}
+h3.sub{font-size:1.06rem;margin:0 0 2px}
+p{margin:.4rem 0}
+ul,ol{margin:.4rem 0;padding-left:1.25rem}
+li{margin:.2rem 0}
+small{color:var(--muted)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card>*:first-child{margin-top:0}
+.card>*:last-child{margin-bottom:0}
+
+.call{border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;background:var(--accent-soft)}
+.call.formula{border-color:var(--accent);background:var(--accent-soft)}
+.call.tip{border-color:var(--amber);background:var(--amber-soft)}
+.call.warn{border-color:var(--rose);background:var(--rose-soft)}
+.call.eg{border-color:var(--green);background:var(--green-soft)}
+.call .lbl{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:5px}
+.call.formula .lbl{color:var(--accent)} .call.tip .lbl{color:var(--amber)}
+.call.warn .lbl{color:var(--rose)} .call.eg .lbl{color:var(--green)}
+
+.fml{font-family:var(--f-mono);font-size:.98rem;background:rgba(127,127,127,.09);border-radius:6px;padding:2px 6px;display:inline-block;margin:2px 0}
+.fml.block{display:block;padding:10px 12px;margin:6px 0;overflow-x:auto;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .15em}
+.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .3em}
+.frac>span:last-child{padding:0 .3em}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:460px}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:rgba(127,127,127,.08);font-weight:700;white-space:nowrap}
+td:first-child,th:first-child{font-weight:600}
+tr:last-child td{border-bottom:none}
+
+details.q{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+details.q>summary{cursor:pointer;padding:12px 15px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:flex-start}
+details.q>summary::-webkit-details-marker{display:none}
+details.q>summary::before{content:"Q";flex:0 0 auto;background:var(--accent);color:#fff;font-size:.72rem;
+  font-weight:700;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;margin-top:1px}
+:root[data-theme="dark"] details.q>summary::before{color:#12141c}
+details.q[open]>summary{border-bottom:1px solid var(--line)}
+.ans{padding:12px 15px;background:rgba(127,127,127,.05)}
+.ans>*:first-child{margin-top:0}.ans>*:last-child{margin-bottom:0}
+.badge{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  padding:2px 7px;border-radius:5px;background:var(--accent-soft);color:var(--accent);margin-left:auto;flex:0 0 auto}
+
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:.4rem 0}
+.pill{font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(127,127,127,.12);border:1px solid var(--line)}
+.themebtn{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--muted);
+  font:inherit;font-size:.8rem;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer}
+.mhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+mark{background:var(--amber-soft);color:inherit;padding:0 3px;border-radius:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+hr.soft{border:none;border-top:1px dashed var(--line);margin:4px 0}
+code{font-family:var(--f-mono);font-size:.9em;background:rgba(127,127,127,.12);padding:1px 4px;border-radius:4px}
+</style>
+
+<header class="top">
+  <div class="wrap masthead">
+    <div class="mhead">
+      <h1>Sem 2 Cram Kit</h1>
+      <button class="themebtn" id="themebtn" type="button">◐ Theme</button>
+    </div>
+    <p>Everything for DA 1011, DA 1013 &amp; DA 1014 — skim, understand, walk in ready.</p>
+  </div>
+  <nav class="tabs" aria-label="Subjects">
+    <div class="wrap">
+      <div class="tabrow" role="tablist">
+        <button class="tab" role="tab" id="t-start" aria-controls="p-start" aria-selected="true">Start here</button>
+        <button class="tab" role="tab" id="t-da11" aria-controls="p-da11" aria-selected="false">DA 1011 · Discrete</button>
+        <button class="tab" role="tab" id="t-da13" aria-controls="p-da13" aria-selected="false">DA 1013 · Continuous</button>
+        <button class="tab" role="tab" id="t-da14" aria-controls="p-da14" aria-selected="false">DA 1014 · Comms</button>
+        <button class="tab" role="tab" id="t-exam" aria-controls="p-exam" aria-selected="false">Practice Qs</button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+
+<!-- ================= START ================= -->
+<section role="tabpanel" id="p-start" aria-labelledby="t-start">
+  <div class="call tip"><span class="lbl">How to use this tonight</span>
+    Each subject tab is in the order: <b>plain-English idea → key formulas (blue) → worked example (green) → watch-outs (red)</b>. The last tab is practice questions with hidden answers — try before you peek. Don't memorise proofs; memorise the <b>formulas and when to use each</b>.</div>
+
+  <div class="card">
+    <h3 class="sub">The 3 subjects in one breath</h3>
+    <ul>
+      <li><b>DA 1011 (Discrete):</b> variables that count whole things (0,1,2…). You work with a <i>pmf</i> table/formula and plug into named distributions (Binomial, Poisson, etc.).</li>
+      <li><b>DA 1013 (Continuous):</b> variables measured on a scale (height, time). You <i>integrate</i> a pdf, and the star is the <b>Normal distribution + z-tables</b>.</li>
+      <li><b>DA 1014 (Comms):</b> theory — communication models, EQ, data storytelling, persuasion, cross-cultural. No maths, lots of <b>definitions and "which one fits this scenario"</b>.</li>
+    </ul>
+  </div>
+
+  <div class="call formula"><span class="lbl">The 4 formulas that appear in BOTH stats subjects</span>
+    <span class="fml block">E(X) = mean μ&nbsp;&nbsp;|&nbsp;&nbsp;V(X) = E(X²) − [E(X)]²</span>
+    <span class="fml block">mgf: M<sub>X</sub>(t) = E(e<sup>tX</sup>)&nbsp;&nbsp;→&nbsp;&nbsp;mean = M′(0), &nbsp; variance = M″(0) − [M′(0)]²</span>
+    Discrete uses <b>Σ</b> (sums); continuous uses <b>∫</b> (integrals). Same ideas, different tool.</div>
+
+  <div class="card">
+    <h3 class="sub">Symbols cheat-line</h3>
+    <div class="pill-row">
+      <span class="pill">μ = mean</span><span class="pill">σ² = variance</span><span class="pill">σ = standard deviation</span>
+      <span class="pill">p = success prob</span><span class="pill">q = 1−p = failure</span><span class="pill">λ = Poisson rate</span>
+      <span class="pill">n = trials / sample size</span><span class="pill">pmf = discrete prob</span><span class="pill">pdf = continuous density</span>
+      <span class="pill">cdf F(x) = P(X≤x)</span>
+    </div>
+  </div>
+  <div class="call warn"><span class="lbl">Three traps that cost easy marks</span>
+    <ol style="margin:.2rem 0">
+      <li>In Normal problems, the table gives <b>N(μ, σ²)</b> — the second number is <b>variance</b>, so σ = √(2nd number). <code>N(300,25)</code> means σ=5, not 25.</li>
+      <li><b>Continuity correction (±0.5)</b> whenever you approximate a <i>discrete</i> (Binomial/Poisson) by the Normal.</li>
+      <li>In Comms, read the <b>verb in the question</b> — "identify", "apply", "evaluate", "redesign" — and actually do that verb.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= DA 1011 DISCRETE ================= -->
+<section role="tabpanel" id="p-da11" aria-labelledby="t-da11" hidden>
+  <h2 class="sec">DA 1011 — Discrete Probability Distributions</h2>
+
+  <div class="card">
+    <h3 class="sub">1. The basics</h3>
+    <p>A <b>discrete random variable</b> X takes a <i>countable</i> number of values (0,1,2,3…). Example: number of heads in 3 coin tosses.</p>
+    <p>The <b>probability mass function (pmf)</b> <span class="fml">f(x)=P(X=x)</span> gives the probability of each value. It can be a table, a graph, or a formula.</p>
+  </div>
+
+  <div class="call formula"><span class="lbl">pmf properties (they always hold)</span>
+    <span class="fml block">1) f(x) ≥ 0 &nbsp;&nbsp; 2) Σ f(x) = 1 &nbsp;&nbsp; 3) P(X∈A) = Σ<sub>x∈A</sub> f(x)</span>
+    <b>CDF:</b> <span class="fml">F(t) = P(X ≤ t) = Σ<sub>x≤t</sub> P(X=x)</span> — a running total of the pmf.</div>
+
+  <div class="call formula"><span class="lbl">Expectation, variance &amp; mgf</span>
+    <span class="fml block">E(X) = Σ x·P(X=x)&nbsp;&nbsp;&nbsp; V(X) = E(X²) − [E(X)]²</span>
+    <span class="fml block">M<sub>X</sub>(t) = E(e<sup>tX</sup>) = Σ e<sup>tx</sup>·P(X=x)</span>
+    From the mgf: <span class="fml">μ = M′(0)</span>, &nbsp; <span class="fml">σ² = M″(0) − [M′(0)]²</span>.</div>
+
+  <div class="call tip"><span class="lbl">mgf superpower</span>
+    If two variables have the <b>same mgf</b>, they have the <b>same distribution</b>. So you can <i>read the pmf off an mgf</i>: the coefficient of <span class="fml">e<sup>tx</sup></span> is <span class="fml">P(X=x)</span>.
+    <br><small>e.g. M(t) = 0.1e<sup>t</sup>+0.2e<sup>2t</sup>+0.3e<sup>3t</sup>+0.4e<sup>4t</sup> → P(1)=0.1, P(2)=0.2, P(3)=0.3, P(4)=0.4.</small></div>
+
+  <h3 class="sub" style="margin-top:6px">2. The named distributions (the heart of the exam)</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Distribution</th><th>Use it when…</th><th>pmf</th><th>E(X)</th><th>V(X)</th></tr></thead>
+    <tbody>
+      <tr><td>Discrete Uniform</td><td>N outcomes, all equally likely (fair die)</td><td>1/N</td><td>(N+1)/2</td><td>(N²−1)/12</td></tr>
+      <tr><td>Bernoulli</td><td>ONE trial, success/failure</td><td>pˣq¹⁻ˣ, x=0,1</td><td>p</td><td>pq</td></tr>
+      <tr><td>Binomial B(n,p)</td><td>FIXED n independent trials, count successes</td><td>ⁿCₓ pˣ qⁿ⁻ˣ</td><td>np</td><td>npq</td></tr>
+      <tr><td>Poisson Po(λ)</td><td>count events in time/space, rate λ</td><td>e^(−λ)·λˣ / x!</td><td>λ</td><td>λ</td></tr>
+      <tr><td>Hypergeometric</td><td>draw n WITHOUT replacement from N (K successes)</td><td>(KCx·(N−K)C(n−x))/(NCn)</td><td>n·K/N</td><td>n·(K/N)(1−K/N)·((N−n)/(N−1))</td></tr>
+      <tr><td>Geometric Geo(p)</td><td>count trials/failures UNTIL first success</td><td>p(1−p)ˣ</td><td>(1−p)/p</td><td>(1−p)/p²</td></tr>
+      <tr><td>Negative Binomial</td><td>trials until the r-th success</td><td>(x−1)C(r−1)·pʳqˣ⁻ʳ</td><td>r(1−p)/p</td><td>r(1−p)/p²</td></tr>
+    </tbody>
+  </table></div>
+  <div class="call formula"><span class="lbl">pmf — the probability formula for each</span>
+    <span class="fml block">Bernoulli: pˣq¹⁻ˣ &nbsp;|&nbsp; Binomial: ⁿCₓ pˣ qⁿ⁻ˣ &nbsp;|&nbsp; Poisson: e^(−λ)·λˣ / x!</span>
+    <span class="fml block">Geometric: p(1−p)ˣ &nbsp;|&nbsp; Discrete Uniform: 1/N &nbsp;|&nbsp; Neg. Binomial: (x−1)C(r−1)·pʳqˣ⁻ʳ</span>
+    <span class="fml block">Hypergeometric: (KCx · (N−K)C(n−x)) / NCn &nbsp;|&nbsp; Poisson over interval t: e^(−λt)(λt)ˣ / x!</span></div>
+  <div class="call formula"><span class="lbl">mgf — moment generating function for each (the slides derive these)</span>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Distribution</th><th>M(t) = E(e&#7511;ˣ)</th></tr></thead>
+      <tbody>
+        <tr><td>Bernoulli</td><td>pe&#7511; + q</td></tr>
+        <tr><td>Binomial</td><td>(pe&#7511; + q)ⁿ</td></tr>
+        <tr><td>Poisson</td><td>e^(λ(e&#7511; − 1))</td></tr>
+        <tr><td>Geometric</td><td>p / (1 − qe&#7511;)</td></tr>
+        <tr><td>Discrete Uniform</td><td>e&#7511;(1 − e^(tN)) / (N(1 − e&#7511;))</td></tr>
+        <tr><td>Normal (DA 1013)</td><td>e^(μt + ½σ²t²)</td></tr>
+      </tbody>
+    </table></div></div>
+  <div class="call tip"><span class="lbl">Useful maths results (used to derive the formulas above)</span>
+    <span class="fml block">Σ i &nbsp;(i=1→n) = n(n+1)/2 &nbsp;|&nbsp; Σ i² = n(n+1)(2n+1)/6 &nbsp;|&nbsp; Σ arᵏ &nbsp;(k=0→n−1) = a(1−rⁿ)/(1−r)</span></div>
+  <div class="call tip"><span class="lbl">How to pick the right one (decision flow)</span>
+    <b>Fixed number of trials, count successes?</b> → Binomial. &nbsp; <b>"Until the first success"?</b> → Geometric. &nbsp;
+    <b>Counting events over an interval (per hour/page/km)?</b> → Poisson. &nbsp; <b>Sampling WITHOUT replacement from a small finite batch?</b> → Hypergeometric. &nbsp; <b>One yes/no trial?</b> → Bernoulli.</div>
+
+  <div class="call warn"><span class="lbl">Binomial vs Hypergeometric — the classic mix-up</span>
+    Both count successes in n items. <b>Binomial = WITH replacement</b> (p constant). <b>Hypergeometric = WITHOUT replacement</b> from a fixed batch. BUT if n is small vs N (<span class="fml">n/N ≤ 0.05</span>), you may approximate hypergeometric by Binomial with <span class="fml">p = K/N</span>.</div>
+
+  <div class="call formula"><span class="lbl">Poisson approximation to the Binomial</span>
+    When <b>n ≥ 20 and p ≤ 0.05</b> (n large, p tiny), Binomial(n,p) ≈ Poisson(λ) with <span class="fml">λ = np</span>. Saves you from huge ⁿCₓ calculations.</div>
+
+  <div class="call eg"><span class="lbl">Worked example — Binomial</span>
+    <p><i>"1 in 5 Americans visited a doctor last month. 10 people chosen. P(exactly 3)?"</i></p>
+    <p>n=10, p=0.2, so X~B(10,0.2).</p>
+    <span class="fml block">P(X=3) = ¹⁰C₃ (0.2)³(0.8)⁷ = 0.201</span>
+    <p>Mean = np = 10×0.2 = <b>2</b>, &nbsp; Variance = npq = 10×0.2×0.8 = <b>1.6</b>.</p>
+    <p><b>"At most 3"</b> = P(0)+P(1)+P(2)+P(3). &nbsp; <b>"More than 8"</b> = P(9)+P(10).</p>
+  </div>
+
+  <div class="call eg"><span class="lbl">Worked example — Poisson</span>
+    <p><i>"Average 4 particles per millisecond. P(6 in one ms)?"</i> &nbsp; X~Po(4).</p>
+    <span class="fml block">P(X=6) = e⁻⁴·4⁶ / 6! = 0.104</span>
+    <p><b>Over a different interval</b>, scale λ: for 2 ms use λt = 4×2 = 8. &nbsp; "At most / more than" → use the Poisson table or 1 − P(X ≤ k).</p>
+  </div>
+
+  <div class="call eg"><span class="lbl">Worked example — Hypergeometric</span>
+    <p><i>"20 cards: 6 red, 14 black. Draw 5. P(exactly 4 red)?"</i> &nbsp; N=20, K=6, n=5.</p>
+    <span class="fml block">P(X=4) = (6C4 · 14C1) / 20C5 = 0.0135</span></div>
+
+  <div class="call tip"><span class="lbl">Fast tricks examiners love</span>
+    • Given <b>mean &amp; sd of a Binomial</b>, back out n,p: np = mean, npq = sd² → solve for q then p, then n = mean/p.<br>
+    • <b>Fair die</b> = Discrete Uniform N=6 → E=3.5, V=35/12.<br>
+    • Geometric "fourth child is the first son": (½)³·(½) = 0.0625 (three failures then a success).</div>
+</section>
+
+<!-- ================= DA 1013 CONTINUOUS ================= -->
+<section role="tabpanel" id="p-da13" aria-labelledby="t-da13" hidden>
+  <h2 class="sec">DA 1013 — Continuous Probability Distributions</h2>
+
+  <div class="card">
+    <h3 class="sub">1. Continuous basics</h3>
+    <p>A <b>continuous random variable</b> takes any value in an interval (height, time, temperature). Probability is <b>area under the pdf curve</b>, found by integrating. Note: <span class="fml">P(X = a) = 0</span> for a single point, so <code>&lt;</code> and <code>≤</code> give the same answer.</p>
+  </div>
+
+  <div class="call formula"><span class="lbl">pdf properties + probability</span>
+    <span class="fml block">1) f(x) ≥ 0 &nbsp;&nbsp; 2) ∫<sub>−∞</sub><sup>∞</sup> f(x) dx = 1</span>
+    <span class="fml block">P(a &lt; X &lt; b) = ∫<sub>a</sub><sup>b</sup> f(x) dx</span>
+    <b>CDF:</b> <span class="fml">F(x) = ∫<sub>−∞</sub><sup>x</sup> f(t) dt</span>, &nbsp; <span class="fml">P(a&lt;X&lt;b)=F(b)−F(a)</span>, &nbsp; <span class="fml">F′(x) = f(x)</span>.</div>
+
+  <div class="call formula"><span class="lbl">Mean, variance, moments, mgf (continuous)</span>
+    <span class="fml block">E(X) = ∫ x·f(x) dx = μ &nbsp;&nbsp; V(X) = ∫ (x−μ)²f(x) dx = E(X²) − μ²</span>
+    <span class="fml block">M<sub>X</sub>(t) = ∫ e<sup>tx</sup>f(x) dx &nbsp;→&nbsp; E(Xⁿ) = Mˣ⁽ⁿ⁾(0)</span>
+    E(X), E(X²), E(X³)… are the "moments about the origin".</div>
+
+  <div class="call eg"><span class="lbl">Worked example — finding the constant c</span>
+    <p>f(x)=cx² for |x|≤1, else 0. &nbsp; <b>(a) Find c:</b> set the area to 1.</p>
+    <span class="fml block">∫<sub>−1</sub><sup>1</sup> cx² dx = <span class="frac"><span>2</span><span>3</span></span>c = 1 → c = <span class="frac"><span>3</span><span>2</span></span></span>
+    <p><b>(b)</b> E(X)=∫ x·cx² dx over [−1,1] = 0 (symmetric). &nbsp; V(X)=E(X²)=∫ x²·cx² dx = 3/5.</p>
+    <p><b>(c)</b> P(X ≥ ½) = (3/2)∫<sub>1/2</sub><sup>1</sup> x² dx = 7/16.</p>
+    <small>Method for ANY "find c" question: integrate f over its range, set = 1, solve. Then use that f for means/probabilities.</small></div>
+
+  <h3 class="sub" style="margin-top:6px">2. Uniform distribution U(α, β)</h3>
+  <div class="call formula"><span class="lbl">Continuous Uniform</span>
+    <span class="fml block">f(x) = 1/(β−α) for α&lt;x&lt;β</span>
+    <span class="fml block">Mean = (α+β)/2 &nbsp;&nbsp; Variance = (β−α)²/12 &nbsp;&nbsp; P(a&lt;X&lt;b) = (b−a)/(β−α)</span>
+    <small>e.g. X~U(0,10): P(2&lt;X&lt;9) = 7/10 = 0.7. Just "length wanted / total length".</small></div>
+
+  <h3 class="sub" style="margin-top:6px">3. The Normal distribution ★ (biggest topic)</h3>
+  <div class="card">
+    <p>Bell-shaped, symmetric about μ. Written <span class="fml">X ~ N(μ, σ²)</span> — <mark>second number is the VARIANCE</mark>, so σ = √(variance). E(X)=μ, Var(X)=σ².</p>
+  </div>
+  <div class="call formula"><span class="lbl">The Normal pdf &amp; the standard normal (full formulas)</span>
+    <span class="fml block">f(x) = [ 1 / (σ√(2π)) ] · e^( −(x−μ)² / (2σ²) )</span>
+    <span class="fml block">Standard normal: φ(z) = [ 1 / √(2π) ] · e^(−z²/2) &nbsp;|&nbsp; Φ(z) = P(Z ≤ z), read from the z-table</span></div>
+  <div class="call formula"><span class="lbl">The Empirical Rule (68–95–99.7)</span>
+    <b>68%</b> within μ ± 1σ · &nbsp; <b>95%</b> within μ ± 2σ · &nbsp; <b>99.7%</b> within μ ± 3σ.</div>
+  <div class="call formula"><span class="lbl">Standardising — the key move</span>
+    <span class="fml block">Z = (X − μ) / σ &nbsp;→&nbsp; Z ~ N(0, 1)</span>
+    Look Z up in the standard normal table, which gives <span class="fml">Φ(z) = P(Z &lt; z)</span>.
+    <br>For negatives: <span class="fml">Φ(−z) = 1 − Φ(z)</span>. &nbsp; "Greater than": <span class="fml">P(Z&gt;z) = 1 − Φ(z)</span>.
+    <br>"Between": <span class="fml">P(a&lt;Z&lt;b) = Φ(b) − Φ(a)</span>.</div>
+
+  <div class="call eg"><span class="lbl">Worked example — Normal probability</span>
+    <p>X~N(300, 25) → μ=300, σ=√25=5.</p>
+    <span class="fml block">P(X&gt;305) = P(Z &gt; (305−300)/5) = P(Z&gt;1) = 1 − 0.8413 = 0.1587</span>
+    <span class="fml block">P(X&lt;291) = P(Z&lt;−1.8) = 1 − 0.9641 = 0.0359</span>
+    <small>Milkman-type "how many days per year": multiply the probability by 365.</small></div>
+
+  <div class="call eg"><span class="lbl">Worked example — reverse (find the value)</span>
+    <p>X~N(100,36), P(X&gt;a)=0.1093. Work backwards from the table.</p>
+    <span class="fml block">Φ((a−100)/6) = 1 − 0.1093 = 0.8907 → (a−100)/6 = 1.23 → a = 107.38</span>
+    <small>Same trick to find an unknown μ or σ: standardise, set Φ(…)=known area, read z from the table, solve.</small></div>
+
+  <h3 class="sub" style="margin-top:6px">4. Normal as an approximation</h3>
+  <div class="call formula"><span class="lbl">Normal ≈ Binomial</span>
+    If X~B(n,p) with <b>np ≥ 5 and n(1−p) ≥ 5</b>, then <span class="fml">X ≈ N(np, npq)</span>. <b>Use continuity correction.</b></div>
+  <div class="call formula"><span class="lbl">Normal ≈ Poisson</span>
+    If X~Po(λ) with <b>large λ</b>, then <span class="fml">X ≈ N(λ, λ)</span>. <b>Use continuity correction.</b></div>
+  <div class="call warn"><span class="lbl">Continuity correction (±0.5) — memorise this table</span>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Discrete (what's asked)</th><th>Normal (what you compute)</th></tr></thead>
+      <tbody>
+        <tr><td>P(X = k)</td><td>P(k−0.5 &lt; X &lt; k+0.5)</td></tr>
+        <tr><td>P(X ≤ k)</td><td>P(X &lt; k+0.5)</td></tr>
+        <tr><td>P(X &lt; k)</td><td>P(X &lt; k−0.5)</td></tr>
+        <tr><td>P(X ≥ k)</td><td>P(X &gt; k−0.5)</td></tr>
+        <tr><td>P(X &gt; k)</td><td>P(X &gt; k+0.5)</td></tr>
+        <tr><td>P(a ≤ X ≤ b)</td><td>P(a−0.5 &lt; X &lt; b+0.5)</td></tr>
+      </tbody>
+    </table></div>
+    <small>Memory hook: "stretch the interval OUTWARD by 0.5 on each end that is included."</small></div>
+  <div class="call eg"><span class="lbl">Worked example — Normal ≈ Binomial</span>
+    <p>400 seeds, 35% ryegrass. X~B(400,0.35) → np=140, npq=91, so N(140,91), σ=√91≈9.54.</p>
+    <span class="fml block">P(X&lt;120) → P(X&lt;119.5) = P(Z&lt;−2.149) = 0.0158</span>
+    <span class="fml block">P(120≤X≤150) → P(119.5&lt;X&lt;150.5) = 0.8487</span></div>
+
+  <h3 class="sub" style="margin-top:6px">5. Combining Normals + Sample mean + CLT</h3>
+  <div class="call formula"><span class="lbl">Rules for independent Normals</span>
+    <span class="fml block">X + Y ~ N(μ₁+μ₂, σ₁²+σ₂²)</span>
+    <span class="fml block">X − Y ~ N(μ₁−μ₂, σ₁²+σ₂²)&nbsp; ← variances still ADD</span>
+    <span class="fml block">aX ~ N(aμ, a²σ²)&nbsp;&nbsp; aX+bY ~ N(aμ₁+bμ₂, a²σ₁²+b²σ₂²)</span></div>
+  <div class="call formula"><span class="lbl">General linear combination &amp; the Normal mgf</span>
+    <span class="fml block">Σ aᵢXᵢ ~ N( Σ aᵢμᵢ , Σ aᵢ²σᵢ² )&nbsp;&nbsp;(independent Normals)</span>
+    <span class="fml block">Normal mgf: M<sub>X</sub>(t) = e^(μt + ½σ²t²)&nbsp; ← this is WHY the variances add when normals combine</span></div>
+  <div class="call warn"><span class="lbl">3X is NOT X₁+X₂+X₃</span>
+    <b>3X</b> (one value tripled): variance = 3²σ² = 9σ². &nbsp; <b>X₁+X₂+X₃</b> (three separate values): variance = σ²+σ²+σ² = 3σ². The sum of independent values varies LESS. Also for a difference, variances still <b>add</b>, never subtract.</div>
+  <div class="call formula"><span class="lbl">Distribution of the sample mean</span>
+    <span class="fml block">X̄ ~ N(μ, σ²/n)&nbsp;&nbsp; standard error = σ/√n</span>
+    To standardise: <span class="fml">Z = (X̄ − μ) / (σ/√n)</span>. Bigger n → tighter clustering around μ.</div>
+  <div class="call formula"><span class="lbl">Central Limit Theorem (CLT)</span>
+    For a sample of size n from <b>ANY</b> distribution (not just Normal), for large n the sample mean is <b>approximately</b> <span class="fml">N(μ, σ²/n)</span>. The bigger n, the better the approximation.
+    <br><small>Remember for a Uniform source: μ=(α+β)/2 and σ²=(β−α)²/12, then divide σ² by n.</small></div>
+  <div class="call eg"><span class="lbl">Worked example — sample mean</span>
+    <p>Apples N(150, 144), sample of 16. X̄ ~ N(150, 144/16) = N(150, 9), SE = 3.</p>
+    <span class="fml block">P(X̄ &gt; 156) = P(Z &gt; (156−150)/3) = P(Z&gt;2) = 0.0228</span></div>
+</section>
+
+<!-- ================= DA 1014 COMMS ================= -->
+<section role="tabpanel" id="p-da14" aria-labelledby="t-da14" hidden>
+  <h2 class="sec">DA 1014 — Information Retrieval &amp; Communication Skills</h2>
+  <div class="call tip"><span class="lbl">This subject is all definitions + "which concept fits the scenario"</span>
+    Learn the <b>named lists</b> below cold. Most questions give a workplace story and ask you to label the parts, pick the right method, or redesign a message. Always answer with the <i>exact terms</i> from the lecture.</div>
+
+  <h3 class="sub">1. Communication foundations</h3>
+  <div class="card">
+    <p><b>Communication</b> = transferring information from one place/person/group to another; it's about understanding the <i>emotion and intention</i> behind the info, not just the words.</p>
+    <p><b>Dimensions:</b> Internal/External · Formal/Informal · Vertical/Horizontal · Official/Unofficial · Written/Oral · Verbal/Nonverbal.</p>
+  </div>
+  <div class="call formula"><span class="lbl">Basic Communication Model — 5 key components</span>
+    <b>Sender → Message → Medium (channel) → Receiver → Feedback</b>, with the process steps:
+    <ol style="margin:.3rem 0">
+      <li><b>Encode</b> — sender turns ideas into language</li>
+      <li><b>Transmit</b> — sent via a channel; distorted by <b>Noise</b></li>
+      <li><b>Decode</b> — receiver turns it back into meaning</li>
+      <li><b>Acknowledge</b> — receiver signals receipt (≠ agreement/understanding)</li>
+      <li><b>Feedback / Response</b> — receiver encodes a reply back to sender</li>
+    </ol>
+    <span class="fml">Potential channels for n people = n(n−1)/2</span> → limit who talks to whom.</div>
+  <div class="call warn"><span class="lbl">"Noise" isn't just sound</span>
+    Noise = anything that distorts the message: <b>technical jargon</b> (physical/semantic), <b>wrong channel</b>, timing (4:55pm Friday email), a vague subject line, distance/technology. Scenario questions love asking you to name 2+ types of noise.</div>
+
+  <h3 class="sub">2. Communication methods &amp; timing</h3>
+  <div class="grid2">
+    <div class="card"><h3 class="sub">By flow</h3>
+      <ul style="margin:0">
+        <li><b>Interactive</b> — 2-way real-time (meetings, calls, video, IM). Most efficient.</li>
+        <li><b>Push</b> — sent TO people (email, memos, reports, voicemail). Delivered ≠ understood.</li>
+        <li><b>Pull</b> — people access it themselves (intranet, e-learning, knowledge base). For big volumes/audiences.</li>
+      </ul></div>
+    <div class="card"><h3 class="sub">By timing</h3>
+      <ul style="margin:0">
+        <li><b>Synchronous</b> — same time, real-time, expect immediate reply (calls, video, live chat). Best for urgent/complex.</li>
+        <li><b>Asynchronous</b> — different times, reply at convenience (email, forums, recorded video). Best for documentation, time-zones, thoughtful replies.</li>
+      </ul></div>
+  </div>
+  <div class="call tip"><span class="lbl">Scenario answer key (channel choice)</span>
+    Urgent crisis / 30-min security issue → <b>Synchronous</b>. &nbsp; Routine doc for devs in another time zone → <b>Asynchronous</b>. &nbsp; A long heated Slack argument → move to <b>Synchronous</b> (a call) to resolve.</div>
+
+  <h3 class="sub">3. Effective, ethical &amp; professional communication</h3>
+  <div class="card">
+    <p><b>Ethical communication:</b> honest, not misleading, fact-based; acts with sensitivity, openness, responsibility; values free expression &amp; tolerance — but never offends/provokes. (Classic example: a chart with a y-axis NOT starting at zero = misleading = unethical.)</p>
+    <p><b>Principles:</b> truthful · active listening · non-judgmental · speak from your experience · consider the receiver's channel (language/jargon/fluency/access) · avoid negative tone · don't interrupt · respect privacy/confidentiality · accept responsibility.</p>
+    <p><b>Professional barriers:</b> non-attentive listening · interrupting · inappropriate reactions · jumping to conclusions · missing body-language cues · gender bias (use gender-neutral language).</p>
+    <p><b>Phases:</b> Beginning (concise, know audience) → Middle (confident delivery, facts, focus on solutions) → End (strong message, future vision).</p>
+  </div>
+
+  <h3 class="sub">4. EQ &amp; Listening</h3>
+  <div class="call formula"><span class="lbl">5 components of Emotional Intelligence (EQ)</span>
+    <ol style="margin:.2rem 0">
+      <li><b>Self-awareness</b> — recognise your own emotions ("search your feelings"; stay objective)</li>
+      <li><b>Self-regulation</b> — control reactions (no negative tone under criticism)</li>
+      <li><b>Motivation</b> — drive beyond money; drive action with clear recommendations</li>
+      <li><b>Empathy</b> — read others; audience-centric communication</li>
+      <li><b>Social skill</b> — manage relationships, build trust &amp; networks</li>
+    </ol></div>
+  <div class="grid2">
+    <div class="card"><h3 class="sub">Listener types</h3>
+      People-oriented · Action-oriented · Content-oriented · Time-oriented.</div>
+    <div class="card"><h3 class="sub">Types of listening</h3>
+      <b>Active</b> (full attention + paraphrase) · <b>Reflective</b> (feelings) · <b>Critical</b> (analyse/judge) · <b>Ethical</b> (climate of caring, respect perspectives).</div>
+  </div>
+  <div class="card"><h3 class="sub">Non-verbal communication</h3>
+    Facial expressions · eye contact · body movement/posture · gestures · touch · personal space · voice. ("The human body is the best picture of the human soul.")</div>
+
+  <h3 class="sub">5. Data Visualization &amp; Storytelling</h3>
+  <div class="card">
+    <p><b>Data visualization</b> = turning data into visuals to spot patterns/trends/outliers. <b>Data storytelling</b> = visuals + narrative to create emotional connection and drive action. Storytelling = <b>Data + Visuals + Narrative</b>.</p>
+    <p><b>Exploratory</b> analysis = discover patterns (open-ended). <b>Explanatory</b> analysis = explain/communicate a found insight. <mark>Data storytelling is explanatory.</mark></p>
+  </div>
+  <div class="call formula"><span class="lbl">6 steps of data storytelling</span>
+    1) Understand the context (audience, decision-maker, the "ask") · 2) Choose an appropriate visual · 3) Eliminate clutter · 4) Focus attention (preattentive attributes) · 5) Think like a designer · 6) Tell a consistent story.</div>
+  <div class="grid2">
+    <div class="card"><h3 class="sub">Chart do / don't</h3>
+      <b>Avoid:</b> pie charts (use sorted horizontal bars), 3D charts, secondary y-axis.<br>
+      <b>Use:</b> simple text for one number, bar/line, heatmap, slopegraph.</div>
+    <div class="card"><h3 class="sub">Reduce clutter → Gestalt</h3>
+      Signal vs noise. Principles: similarity, proximity, closure, continuity, figure-ground, symmetry. Goal = lower <b>cognitive load</b>.</div>
+  </div>
+  <div class="call tip"><span class="lbl">Preattentive attributes (grab attention instantly)</span>
+    Colour · size · shape · orientation · position · intensity · enclosure · added marks. Use ONE bright colour to highlight the key number.</div>
+  <div class="card"><h3 class="sub">7 storytelling tips</h3>
+    1) One point per slide · 2) Title states the story / call to action · 3) 15-second rule (understood in &lt;15s) · 4) Use colour for contrast · 5) Consistent formatting · 6) Don't fight conventions (red=bad, green=good) · 7) Use comparisons (history, benchmarks, apples-to-apples).</div>
+  <div class="call tip"><span class="lbl">"The Data Detective" — 10 rules (Tim Harford)</span>
+    1) Search your feelings · 2) Ponder personal experience (worm's-eye vs bird's-eye) · 3) Avoid premature enumeration (define terms) · 4) Step back for context · 5) Get the back story · 6) Ask who's missing · 7) Demand algorithm transparency · 8) Don't take official stats for granted · 9) Misinformation can be beautiful · 10) Keep an open mind.</div>
+
+  <h3 class="sub">6. Persuasion</h3>
+  <div class="card">
+    <p><b>Persuasion</b> = convincing someone to believe/do something (an art, not a science).</p>
+    <p><b>4 steps:</b> 1) Know your audience · 2) Understand the occasion · 3) Define your call to action (the "ask") · 4) Choose your persuasion tools.</p>
+  </div>
+  <div class="call formula"><span class="lbl">Decision-making / persuasion styles</span>
+    <b>Charismatic</b> (bottom line, results, visuals) · <b>Thinker</b> (lots of data, methodology, time) · <b>Skeptic</b> (establish credibility fast, concrete examples) · <b>Follower</b> (case studies, testimonials) · <b>Controller</b> (structured logic, let them own the conclusion).</div>
+  <div class="call formula"><span class="lbl">Persuasion tools</span>
+    <b>Ethos</b> (credibility) · <b>Logos</b> (logic/data) · <b>Pathos</b> (emotion) · Social proof · Scarcity · Reciprocity · Commitment &amp; consistency · Authority · Liking.</div>
+
+  <h3 class="sub">7. Cross-Cultural Communication</h3>
+  <div class="grid2">
+    <div class="card"><h3 class="sub">Low vs High context (Hall)</h3>
+      <b>Low-context</b> (US, Germany, Scandinavia): explicit, direct, "say what you mean", repeat to confirm.<br>
+      <b>High-context</b> (Japan, China, India, Arab, Latin America): implicit, read between the lines, rely on relationships &amp; non-verbal cues.<br>
+      <small>Most misunderstanding = two <b>different</b> high-context cultures. Fix: use low-context processes (ground rules, recap, written summary).</small></div>
+    <div class="card"><h3 class="sub">Trust: task vs relationship</h3>
+      <b>Task-based</b> (cognitive trust — skills/reliability; US). <b>Relationship-based</b> (affective trust — friendship; China).<br>
+      <b>Peach</b> cultures (US, Brazil): friendly fast, hard centre. <b>Coconut</b> (Germany, Russia): reserved first, loyal once in.</div>
+  </div>
+  <div class="card"><h3 class="sub">Reasoning: principles-first vs applications-first</h3>
+    <b>Principles-first</b> (deductive; France, Germany, Latin): understand the "why"/theory first. <b>Applications-first</b> (inductive; US, UK): "how", practical examples first, act fast. Mixed teams: cycle between theory and examples.</div>
+  <div class="call tip"><span class="lbl">Practical cross-cultural moves (easy marks)</span>
+    Clear simple language, avoid idioms/jargon · prefer face-to-face/video · active listening · rotate meeting times for time zones · cultural-awareness training · bicultural "liaisons" · treat people as individuals, not stereotypes.</div>
+</section>
+
+<!-- ================= PRACTICE ================= -->
+<section role="tabpanel" id="p-exam" aria-labelledby="t-exam" hidden>
+  <h2 class="sec">Practice &amp; Predicted Questions</h2>
+  <div class="call tip"><span class="lbl">Try first, then tap to reveal</span>
+    These mirror the style of your lecture examples and practice sheets — the most likely exam shapes. Tap each card to open the answer.</div>
+
+  <h3 class="sub">DA 1011 · Discrete</h3>
+  <details class="q"><summary>A machine makes 20% defective bulbs. 4 chosen. P(exactly 1 defective)? Also state E(X), V(X). <span class="badge">Binomial</span></summary>
+    <div class="ans"><p>X~B(4, 0.2). <span class="fml">P(X=1)=⁴C₁(0.2)¹(0.8)³ = 4·0.2·0.512 = 0.4096</span></p>
+    <p>E(X)=np=0.8, &nbsp; V(X)=npq=4·0.2·0.8=0.64.</p></div></details>
+  <details class="q"><summary>Oil tankers arrive at a port, mean 10/day; port handles at most 15. P(some turned away on a given day)? <span class="badge">Poisson</span></summary>
+    <div class="ans"><p>X~Po(10). "Turned away" = more than 15.</p>
+    <span class="fml block">P(X&gt;15) = 1 − P(X≤15) = 1 − 0.9513 = 0.0487</span></div></details>
+  <details class="q"><summary>2% of books have defective bindings. In 400 books, P(exactly 5 defective)? <span class="badge">Poisson ≈ Binomial</span></summary>
+    <div class="ans"><p>n=400≥20, p=0.02≤0.05 → use Poisson, λ=np=8.</p>
+    <span class="fml block">P(X=5) = e⁻⁸·8⁵ / 5! = 0.093</span></div></details>
+  <details class="q"><summary>A salesman sells with p=0.3 per house. P(he visits 6 houses before the first sale)? Average houses before first sale? <span class="badge">Geometric</span></summary>
+    <div class="ans"><p>X~Geo(0.3). <span class="fml">P(X=6) = (1−0.3)⁶ × 0.3 = 0.7⁶×0.3 ≈ 0.035</span></p>
+    <p>E(X) = q/p = 0.7/0.3 = 2.33 houses.</p></div></details>
+  <details class="q"><summary>Why is "number of aces when 4 cards drawn WITHOUT replacement" NOT Binomial? <span class="badge">Concept</span></summary>
+    <div class="ans"><p>Binomial needs a constant success probability (independent trials / with replacement). Drawing without replacement changes p each draw → it's <b>Hypergeometric</b>. (Binomial only works as an approximation if the sample is tiny vs the population, n/N ≤ 0.05.)</p></div></details>
+
+  <h3 class="sub">DA 1013 · Continuous</h3>
+  <details class="q"><summary>f(x)=x²/3 for −1&lt;x&lt;2 (else 0). Verify it's a valid pdf and find P(0&lt;X&lt;1). <span class="badge">pdf</span></summary>
+    <div class="ans"><p>Valid if f≥0 (true) and total area=1: ∫<sub>−1</sub><sup>2</sup> x²/3 dx = [x³/9] = (8/9)−(−1/9) = 1. ✓</p>
+    <span class="fml block">P(0&lt;X&lt;1) = ∫<sub>0</sub><sup>1</sup> x²/3 dx = [x³/9]₀¹ = 1/9 ≈ 0.111</span></div></details>
+  <details class="q"><summary>X~N(300,25). Find P(X&lt;312). <span class="badge">Normal</span></summary>
+    <div class="ans"><p>σ=√25=5. <span class="fml">Z=(312−300)/5 = 2.4</span></p>
+    <span class="fml block">P(X&lt;312)=P(Z&lt;2.4)=0.9918</span></div></details>
+  <details class="q"><summary>Lengths are N(μ, 6²). 4.78% exceed 82cm. Find μ. <span class="badge">Reverse Normal</span></summary>
+    <div class="ans"><p>P(X&gt;82)=0.0478 → Φ((82−μ)/6)=0.9522 → (82−μ)/6 = 1.667 → <b>μ = 72</b>.</p></div></details>
+  <details class="q"><summary>Fair coin tossed 12 times. P(4 to 7 heads inclusive) using the Normal approximation. <span class="badge">Normal ≈ Binomial + CC</span></summary>
+    <div class="ans"><p>n=12,p=0.5 → np=6, npq=3, so N(6,3), σ=√3≈1.732. Continuity correction: 4→3.5, 7→7.5.</p>
+    <span class="fml block">P(3.5&lt;X&lt;7.5)=P(−1.443&lt;Z&lt;0.866)=0.732</span>
+    <small>(Exact Binomial gives 0.733 — the ±0.5 is what makes it match.)</small></div></details>
+  <details class="q"><summary>X~N(60,16), Y~N(70,9), independent. Find P(X+Y&lt;140) and P(Y−X&gt;7). <span class="badge">Combining Normals</span></summary>
+    <div class="ans"><p>X+Y ~ N(130, 25): P(&lt;140)=P(Z&lt;2)=0.9772.</p>
+    <p>Y−X ~ N(10, 25) (variances ADD): P(Y−X&gt;7)=P(Z&gt;−0.6)=0.7257.</p></div></details>
+  <details class="q"><summary>Sample of 15 from N(60, 16). P(sample mean &lt; 58)? <span class="badge">Sample mean</span></summary>
+    <div class="ans"><p>X̄ ~ N(60, 16/15). SE=√(16/15)=1.033. <span class="fml">Z=(58−60)/1.033=−1.936</span></p>
+    <span class="fml block">P(X̄&lt;58)=P(Z&lt;−1.936)=0.0264</span></div></details>
+
+  <h3 class="sub">DA 1014 · Communication</h3>
+  <details class="q"><summary>A manager texts on WhatsApp "call me on Teams"; you open it (auto read-receipt) and call. Identify the 5 communication-model components. <span class="badge">Model</span></summary>
+    <div class="ans"><ul>
+      <li><b>Sender</b> = manager. <b>Receiver</b> = you.</li>
+      <li><b>Message</b> = request to discuss design changes.</li>
+      <li><b>Medium/Channel</b> = WhatsApp (then Teams call).</li>
+      <li><b>Feedback</b> = read-receipt (acknowledge) + you calling back (response).</li>
+    </ul></div></details>
+  <details class="q"><summary>An analyst emails a non-technical VP a long jargon-filled email at 4:55pm Friday; it's ignored. Where did it break down and what are two types of noise? <span class="badge">Noise</span></summary>
+    <div class="ans"><p>Breakdown at <b>Encoding</b> (too technical, bad subject line) and <b>Channel selection</b> (async email for an urgent decision). Noise: <b>semantic/technical noise</b> (jargon the VP can't decode) and <b>timing/channel noise</b> (end of Friday, wrong medium). Fix: re-encode in plain language stating the money at risk + the action, and use a synchronous channel (call/meeting).</p></div></details>
+  <details class="q"><summary>Pricing decision needs 3 managers across Asia/Europe/N.America. A low-priority doc bug must be told to 30 devs. Sync or async for each? <span class="badge">Method choice</span></summary>
+    <div class="ans"><p><b>Pricing</b> = complex, high-stakes, needs consensus → <b>Synchronous</b> (scheduled video call). <b>Bug notice</b> = broadcast, minimal discussion, across time zones → <b>Asynchronous</b> (push: email/ticket).</p></div></details>
+  <details class="q"><summary>You present a cost-saving to a strict, skeptical Finance Director who wants guaranteed ROI. Which persuasion style + 2 tools? <span class="badge">Persuasion</span></summary>
+    <div class="ans"><p>Audience = <b>Thinker/Controller</b>: give thorough data, methodology, structured logic, let them reach the conclusion. Tools: <b>Logos</b> (the $15k/month wasted, ROI figures) + <b>Ethos</b> (your credible audit). Call to action: a specific, low-risk ask with a guaranteed payback window.</p></div></details>
+  <details class="q"><summary>A sponsor says "just show the 5-clinic average" to hide that clinic 5 got 35% worse. Which ethical principle is breached? <span class="badge">Ethics</span></summary>
+    <div class="ans"><p>Breaches <b>honesty/accuracy</b> and "present information so it is not misleading" — it's <b>suppression/misrepresentation</b> of critical facts. Ethical alternative: show per-clinic results including clinic 5, name the issue, and propose a fix. Risks: lost board trust, operational/patient safety, team credibility.</p></div></details>
+  <details class="q"><summary>Define high- vs low-context culture and say where most misunderstanding happens on a multicultural team. <span class="badge">Cross-cultural</span></summary>
+    <div class="ans"><p><b>Low-context</b>: explicit, direct messages (US, Germany). <b>High-context</b>: meaning in context/relationships/non-verbal cues (Japan, China). Most misunderstanding = between two <b>different high-context</b> cultures. Remedy: adopt low-context team processes (ground rules, oral recap, written summary).</p></div></details>
+
+  <div class="call tip" style="margin-top:8px"><span class="lbl">Final 5-minute checklist before you walk in</span>
+    □ σ = √(2nd number in N) &nbsp; □ ±0.5 continuity correction for discrete→Normal &nbsp; □ variances ADD for X−Y &nbsp; □ sample mean variance = σ²/n &nbsp; □ Poisson approx: n≥20, p≤0.05 &nbsp; □ Comms: answer the exact verb, use lecture terms.</div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  function show(id){
+    tabs.forEach(function(t){
+      var on=t.id===id;
+      t.setAttribute('aria-selected',on?'true':'false');
+      var panel=document.getElementById(t.getAttribute('aria-controls'));
+      if(panel) panel.hidden=!on;
+    });
+    try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}
+  }
+  tabs.forEach(function(t){ t.addEventListener('click',function(){ show(t.id); }); });
+
+  // theme toggle (per-viewer convenience)
+  var btn=document.getElementById('themebtn');
+  function apply(mode){
+    if(mode==='light'||mode==='dark'){document.documentElement.setAttribute('data-theme',mode);}
+    else{document.documentElement.removeAttribute('data-theme');}
+  }
+  var saved;try{saved=localStorage.getItem('cram-theme');}catch(e){}
+  if(saved) apply(saved);
+  btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    var prefersDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches;
+    var next = cur ? (cur==='dark'?'light':(prefersDark?'dark':'light')) : (prefersDark?'light':'dark');
+    // simple cycle: whatever is showing now, flip it
+    var showingDark = cur ? cur==='dark' : prefersDark;
+    next = showingDark ? 'light':'dark';
+    apply(next);
+    try{localStorage.setItem('cram-theme',next);}catch(e){}
+  });
+})();
+</script>
