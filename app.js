@@ -22,11 +22,11 @@
   // ---------- state ----------
   // Everything the user does is kept in S and written to localStorage after every change, so the next visit
   // (same device + browser) starts exactly where they left off. Backup/Restore moves S between devices.
-  const UI_DEFAULT = { mFilter: "open", openM: [], ttF: "all", matQ: "", learnOpen: [], qsub: "ALL", qsec: "ALL", qn: 20 };
+  const UI_DEFAULT = { mFilter: "open", openM: [], ttF: "all", matQ: "", learnOpen: [], qsub: "ALL", qsec: "ALL", qn: 20, qexam: false, csub: "ALL", cdeck: "ALL", ckind: "ALL", tsub: "DA1011", tlen: "25-5", timer: null };
   function loadState() {
     let x = {};
     try { x = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { x = {}; }
-    const s = Object.assign({ v: 3, grades: {}, done: {}, theme: null, mat: {}, quiz: [], sec: {}, run: null, runU: 0, ts: {}, saved: null, lastBackup: null }, x);
+    const s = Object.assign({ v: 3, grades: {}, done: {}, theme: null, mat: {}, quiz: [], sec: {}, run: null, runU: 0, ts: {}, cards: {}, sess: {}, saved: null, lastBackup: null }, x);
     s.ui = Object.assign({}, UI_DEFAULT, x.ui || {});
     if (P && P.grades) for (const k in P.grades) if (!(k in s.grades)) s.grades[k] = P.grades[k];
     return s;
@@ -38,7 +38,7 @@
     showSaved(); if (typeof schedulePush === "function") schedulePush();
   }
   // every change to synced progress records WHEN it happened (also for un-ticks), so devices can be merged item by item
-  const MAPS = ["grades", "done", "mat", "sec"];
+  const MAPS = ["grades", "done", "mat", "sec", "cards", "sess"];   // synced maps (cards = flashcard boxes, sess = study sessions)
   function setK(map, k, v) { if (v == null || v === "") delete S[map][k]; else S[map][k] = v; S.ts[map + "|" + k] = Date.now(); }
   function setRun(r) { S.run = r; S.runU = Date.now(); }
   // ask the browser not to evict our data (honoured on installed apps / https)
@@ -80,6 +80,7 @@
       ["Credits passed", `${T.pass}/${T.total}`, "Level I needs 30"],
       ["Next exam", nx ? `${daysTo(nx.date)}d` : "–", nx ? `${fmt(nx.date)} · ${nx.subs.map((s) => s.code).join(", ") || "Final exam"}` : "no exam scheduled", nx && daysTo(nx.date) <= 3],
       ["Issues closed", `${T.done}/${T.tasks}`, `${T.tasks ? Math.round((100 * T.done) / T.tasks) : 0}% of all study tasks`],
+      ["Study this week", `${(weekMinutes().m / 60).toFixed(1)}h`, `${Object.values(S.cards).filter((c) => c.due <= TODAY).length} flashcards due today`],
     ];
     el.innerHTML = items.map(([l, v, s, a]) => `<div class="kpi${a ? " alert" : ""}"><span class="l">${l}</span><span class="v">${esc(v)}</span><span class="s">${esc(s)}</span></div>`).join("");
   }
@@ -95,7 +96,7 @@
     $("#k-done").textContent = T.done;
     const kc = $("#k-class"); kc.textContent = klass(T.gpa); kc.className = "class-pill" + (T.gpa >= 3.7 ? " first" : "");
     kpis($("#kpis"), T);
-    graph(); heat(); upcoming(); nextdo(); weak();
+    graph(); heat(); upcoming(); nextdo(); weak(); timerCard(); readiness();
   }
   // sections whose quiz is not yet passed (80%), for subjects with a question bank – nearest exam first
   function weak() {
@@ -146,6 +147,8 @@
     for (const k in S.done) bump(S.done[k]);                 // milestone issues closed
     for (const k in S.mat) bump(S.mat[k]);                   // files ticked in Learn
     for (const a of S.quiz) bump(iso(new Date(a.id)));       // quiz attempts
+    for (const k in S.sess) bump(S.sess[k].d);               // focus sessions
+    for (const k in S.cards) bump(S.cards[k].last);          // flashcards reviewed (latest day)
     const start = new Date(year, 0, 1); start.setDate(start.getDate() - start.getDay());
     const end = new Date(year, 11, 31);
     let cells = "", months = "", lastM = -1, col = 0, total = 0;
@@ -406,12 +409,12 @@
     if (scope.endsWith("-0")) return QZ.questions.filter((q) => q.s.startsWith(scope.split("-")[0] + "-"));
     return QZ.questions.filter((q) => q.s === scope);
   }
-  function startQuiz(scope, n) {
+  function startQuiz(scope, n, exam) {
     const P = pool(scope); if (!P.length) { alert(scope === "MISTAKES" ? "No mistakes to practise – well done!" : "No questions here yet."); return; }
     if (S.run && answered(S.run) && !confirm(`Start a new quiz? Your unfinished quiz (${answered(S.run)}/${S.run.items.length} answered) will be discarded.`)) return;
     const groups = {}; for (const q of P) (groups[q.g] = groups[q.g] || []).push(q);
     const pick = shuffle(Object.values(groups)).slice(0, n).map((g) => g[Math.floor(Math.random() * g.length)]);
-    run = { scope, t0: Date.now(), items: pick.map((q) => ({ q: q.id, ord: q.k ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)), c: -1 })) };
+    run = { scope, t0: Date.now(), limit: exam ? n * 72 : null, items: pick.map((q) => ({ q: q.id, ord: q.k ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)), c: -1 })) };
     setRun(run); save(); shown = null; location.hash = "#quiz"; quiz(); window.scrollTo(0, 0);
   }
   function qBlock(it, i, review) {
@@ -422,12 +425,32 @@
         return `<label class="opt ${cls}"><input type="radio" name="q${i}" value="${oi}" ${it.c === oi ? "checked" : ""} ${review ? "disabled" : ""}><span>${q.o[oi]}</span>${review && oi === q.a ? `<em>correct</em>` : review && oi === it.c ? `<em>your answer</em>` : ""}</label>`; }).join("")}</div>
       ${review ? `<div class="expl">${it.c < 0 ? "<b>Not answered.</b> " : ""}<b>Why:</b> ${q.e || "–"}<span class="dim small"> · ${esc(scopeTitle(q.s))}</span></div>` : ""}</div>`;
   }
+  function submitQuiz(timeUp) {
+    if (!run) return;
+    const un = run.items.filter((x) => x.c < 0).length;
+    if (!timeUp && un && !confirm(`${un} question${un > 1 ? "s are" : " is"} unanswered and will be marked wrong. Submit anyway?`)) return;
+    const score = run.items.filter((it) => it.c === QBY[it.q].a).length;
+    const a = { id: Date.now(), scope: run.scope, n: run.items.length, score, items: run.items, secs: run.t0 ? Math.round((Date.now() - run.t0) / 1000) : null, from: run.t0, exam: !!run.limit };
+    if (run.limit && a.secs > run.limit) a.secs = run.limit;
+    S.quiz.push(a);
+    if (/^DA\d{4}-\d+$/.test(run.scope)) syncSec(run.scope); run = null; setRun(null); save(); shown = a.id; onlyWrong = false;
+    if (timeUp) { location.hash = "#quiz"; notice("Time is up – your exam-mode quiz was submitted automatically.", "ok"); }
+    quiz(); window.scrollTo(0, 0);
+  }
+  function quizClock() {                       // exam mode: count down and submit automatically at zero
+    const el = $("#q-clock"); if (!run || !run.limit) return;
+    const left = run.limit - Math.floor((Date.now() - run.t0) / 1000);
+    if (left <= 0) { submitQuiz(true); return; }
+    if (el) { el.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; el.classList.toggle("low", left <= 60); }
+  }
+  setInterval(quizClock, 1000);
   function quiz() {
     const subjOpts = Object.keys(QZ.subjects).map((c) => `<option value="${c}">${c} · ${esc((D.subjects.find((s) => s.code === c) || {}).name || "")}</option>`).join("");
     $("#q-setup").innerHTML = `<div class="card"><div class="card-h"><h2>Start a quiz</h2><span class="small dim">${QZ.questions.length} questions in the bank · pass mark ${PASS * 100}%</span></div>
       <div class="qform"><label>Subject<select id="qs-sub"><option value="ALL">All subjects (mixed)</option>${subjOpts}</select></label>
       <label>Section<select id="qs-sec"></select></label>
       <label>Questions<select id="qs-n"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label>
+      <label class="chk"><input type="checkbox" id="qs-exam" ${S.ui.qexam ? "checked" : ""}> Exam mode (timed, 1.2 min per question)</label>
       <button class="btn primary" id="qs-go">Start</button><button class="btn" data-start="MISTAKES">Practise my mistakes</button></div>
       ${!run && S.run ? `<div class="resume"><span>Unfinished quiz: <b>${esc(scopeTitle(S.run.scope))}</b> · ${answered(S.run)}/${S.run.items.length} answered</span><button class="btn primary sm" id="q-resume">Resume</button><button class="btn sm" id="q-discard">Discard</button></div>` : ""}</div>`;
     if ($("#q-resume")) { $("#q-resume").onclick = () => { run = S.run; shown = null; quiz(); }; $("#q-discard").onclick = () => { if (confirm("Discard the unfinished quiz?")) { setRun(null); save(); quiz(); } }; }
@@ -437,25 +460,21 @@
     fillSec();
     if ([...$("#qs-sec").options].some((o) => o.value === S.ui.qsec)) $("#qs-sec").value = S.ui.qsec;
     $("#qs-n").value = String(S.ui.qn);
-    const keep = () => { S.ui.qsub = $("#qs-sub").value; S.ui.qsec = $("#qs-sec").value; S.ui.qn = +$("#qs-n").value; save(); };
+    const keep = () => { S.ui.qsub = $("#qs-sub").value; S.ui.qsec = $("#qs-sec").value; S.ui.qn = +$("#qs-n").value; S.ui.qexam = $("#qs-exam").checked; save(); };
+    $("#qs-exam").onchange = keep;
     $("#qs-sub").onchange = () => { fillSec(); keep(); }; $("#qs-sec").onchange = keep; $("#qs-n").onchange = keep;
-    $("#qs-go").onclick = () => { keep(); startQuiz($("#qs-sec").value, +$("#qs-n").value); };
+    $("#qs-go").onclick = () => { keep(); startQuiz($("#qs-sec").value, +$("#qs-n").value, $("#qs-exam").checked); };
 
     const box = $("#q-run");
     if (run) {
       box.innerHTML = `<div class="card"><div class="card-h"><h2>${esc(scopeTitle(run.scope))}</h2><span class="small dim">${run.items.length} questions · choose one answer each</span></div>
         <form id="qform">${run.items.map((it, i) => qBlock(it, i, false)).join("")}
-        <div class="qbar"><div class="qprog"><i id="q-fill"></i></div><span class="small" id="q-left"></span><button class="btn primary" type="submit">Submit answers</button><button class="btn" type="button" id="q-cancel">Cancel</button></div></form></div>`;
+        <div class="qbar"><div class="qprog"><i id="q-fill"></i></div><span class="small" id="q-left"></span>${run.limit ? `<span class="q-clock mono" id="q-clock"></span>` : ""}<button class="btn primary" type="submit">Submit answers</button><button class="btn" type="button" id="q-cancel">Cancel</button></div></form></div>`;
       const left = () => { const a = answered(run), n = run.items.length; $("#q-left").textContent = `${a}/${n} answered · saved`; $("#q-fill").style.width = (100 * a / n) + "%"; };
       $("#qform").addEventListener("change", (e) => { const i = +e.target.name.slice(1); run.items[i].c = +e.target.value; setRun(run); save(); left(); }); left();
       $("#q-cancel").onclick = () => { if (answered(run) && !confirm("Cancel this quiz? Your answers so far will be discarded.")) return; run = null; setRun(null); save(); quiz(); };
-      $("#qform").onsubmit = (e) => {
-        e.preventDefault(); const un = run.items.filter((x) => x.c < 0).length;
-        if (un && !confirm(`${un} question${un > 1 ? "s are" : " is"} unanswered and will be marked wrong. Submit anyway?`)) return;
-        const score = run.items.filter((it) => it.c === QBY[it.q].a).length;
-        const a = { id: Date.now(), scope: run.scope, n: run.items.length, score, items: run.items, secs: run.t0 ? Math.round((Date.now() - run.t0) / 1000) : null, from: run.t0 }; S.quiz.push(a);
-        if (/^DA\d{4}-\d+$/.test(run.scope)) syncSec(run.scope); run = null; setRun(null); save(); shown = a.id; onlyWrong = false; quiz(); window.scrollTo(0, 0);
-      };
+      $("#qform").onsubmit = (e) => { e.preventDefault(); submitQuiz(false); };
+      quizClock();
     } else if (shown) {
       const a = S.quiz.find((x) => x.id === shown);
       if (a) {
@@ -475,7 +494,7 @@
     $("#q-board").innerHTML = `<div class="card"><div class="card-h"><h2>Leaderboard</h2><span class="small dim">${S.quiz.length} attempt${S.quiz.length === 1 ? "" : "s"} · best first</span></div>
       ${Object.keys(per).length ? `<div class="chips qchips">${Object.entries(per).map(([k, v]) => `<span class="chip">${esc(k === "ALL" ? "Mixed" : k === "MISTAKES" ? "Mistakes" : k)} · best ${pct(Math.max(...v))} · avg ${pct(v.reduce((x, y) => x + y, 0) / v.length)} · ${v.length}×</span>`).join("")}</div>` : ""}
       ${ranked.length ? `<div class="scroll"><table class="lb"><thead><tr><th>#</th><th>Quiz</th><th>Score</th><th>%</th><th>Time</th><th>When</th><th></th></tr></thead><tbody>${ranked.map((a, i) =>
-        `<tr class="${a.score / a.n >= PASS ? "pass" : ""}"><td class="mono">${i + 1}</td><td>${esc(scopeTitle(a.scope))}</td><td class="mono">${a.score}/${a.n}</td><td class="mono">${pct(a.score / a.n)}</td><td class="mono small">${dur(a.secs)}</td><td class="small">${when(a.id)}</td><td><button class="btn sm" data-review="${a.id}">Review</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="dim">No attempts yet – start a quiz above. Every attempt is saved here.</p>`}</div>`;
+        `<tr class="${a.score / a.n >= PASS ? "pass" : ""}"><td class="mono">${i + 1}</td><td>${esc(scopeTitle(a.scope))}${a.exam ? ' <span class="lbl">exam mode</span>' : ""}</td><td class="mono">${a.score}/${a.n}</td><td class="mono">${pct(a.score / a.n)}</td><td class="mono small">${dur(a.secs)}</td><td class="small">${when(a.id)}</td><td><button class="btn sm" data-review="${a.id}">Review</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="dim">No attempts yet – start a quiz above. Every attempt is saved here.</p>`}</div>`;
   }
   document.addEventListener("click", (e) => {
     const st = e.target.closest("[data-start]"); if (st) { e.preventDefault(); const sc = st.dataset.start; startQuiz(sc, +(st.dataset.n || (sc.endsWith("-0") ? 30 : sc === "MISTAKES" ? 20 : 10))); return; }
@@ -488,9 +507,162 @@
     const fr = $("#hb-frame"); if (hb && !fr.src) fr.src = href(hb.path);
   }
 
+  // ---------- flashcards (spaced repetition) ----------
+  // Each card has a box 1–6; a correct answer moves it up and pushes the next review further away.
+  const CARDS = window.CARDS || [];
+  const CBY = Object.fromEntries(CARDS.map((c) => [c.id, c]));
+  const GAP = [0, 0, 1, 3, 7, 16, 35];                       // days until next review for box 1..6
+  const addDays = (d, n) => { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + n); return iso(x); };
+  let cq = null;                                             // current review session: { ids, i, shown, done, again }
+  function cardPool() {
+    const u = S.ui; return CARDS.filter((c) => (u.csub === "ALL" || c.s === u.csub) && (u.cdeck === "ALL" || c.d === u.cdeck) && (u.ckind === "ALL" || c.k === u.ckind));
+  }
+  function cardStats(list) {
+    let due = 0, fresh = 0, learned = 0;
+    for (const c of list) { const r = S.cards[c.id]; if (!r) fresh++; else { if (r.due <= TODAY) due++; if (r.b >= 4) learned++; } }
+    return { due, fresh, learned, total: list.length };
+  }
+  function startCards(mode) {
+    const list = cardPool();
+    const due = list.filter((c) => S.cards[c.id] && S.cards[c.id].due <= TODAY).sort((a, b) => S.cards[a.id].b - S.cards[b.id].b);
+    const fresh = shuffle(list.filter((c) => !S.cards[c.id]));
+    const ids = mode === "all" ? shuffle(list.map((c) => c.id)) : [...due.map((c) => c.id), ...fresh.slice(0, Math.max(0, 20 - due.length)).map((c) => c.id)];
+    if (!ids.length) { notice("Nothing due in this deck right now – try another deck or ‘Study all’.", "ok"); return; }
+    cq = { ids: ids.slice(0, mode === "all" ? 40 : 60), i: 0, shown: false, done: 0, right: 0 };
+    cards();
+    cardInView();
+  }
+  function rate(g) {                                          // g: 0 again, 1 hard, 2 good, 3 easy
+    const id = cq.ids[cq.i], r = S.cards[id] || { b: 1, n: 0 };
+    const b = g === 0 ? 1 : g === 1 ? Math.max(1, r.b) : Math.min(6, r.b + (g === 2 ? 1 : 2));
+    setK("cards", id, { b, due: addDays(TODAY, g === 0 ? 0 : g === 1 ? 1 : GAP[b]), n: (r.n || 0) + 1, last: TODAY });
+    cq.done++; if (g >= 2) cq.right++;
+    if (g === 0) cq.ids.push(id);                             // see it again this session
+    cq.i++; cq.shown = false; save(); cards(); cardInView();
+  }
+  function cardInView() { const c = $("#c-run .card"); if (c && c.getBoundingClientRect().top < 60 || c && c.getBoundingClientRect().top > window.innerHeight * 0.5) c.scrollIntoView({ block: "start" }); }
+  function cards() {
+    const u = S.ui, subs = [...new Set(CARDS.map((c) => c.s))];
+    const decks = [...new Set(CARDS.filter((c) => u.csub === "ALL" || c.s === u.csub).map((c) => c.d))];
+    if (u.cdeck !== "ALL" && !decks.includes(u.cdeck)) u.cdeck = "ALL";
+    const st = cardStats(cardPool()), all = cardStats(CARDS);
+    $("#c-setup").innerHTML = `<div class="card"><div class="card-h"><h2>Flashcards</h2><span class="small dim">${CARDS.length} cards · ${all.learned} learned · ${all.due} due today across all subjects</span></div>
+      <div class="qform"><label>Subject<select id="cs-sub"><option value="ALL">All subjects</option>${subs.map((s) => `<option ${s === u.csub ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+      <label>Deck<select id="cs-deck"><option value="ALL">All lessons</option>${decks.map((d) => `<option ${d === u.cdeck ? "selected" : ""} value="${esc(d)}">${esc(d)}</option>`).join("")}</select></label>
+      <label>Type<select id="cs-kind">${[["ALL", "All cards"], ["recall", "Definitions & facts"], ["example", "Worked examples"], ["formula", "Formulas"]].map(([v, l]) => `<option value="${v}" ${v === u.ckind ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <button class="btn primary" id="cs-go">Review due (${st.due} due · ${Math.min(st.fresh, Math.max(0, 20 - st.due))} new)</button><button class="btn" id="cs-all">Study all in order</button></div>
+      <div class="cstats"><span><b>${st.total}</b> cards</span><span><b>${st.due}</b> due</span><span><b>${st.fresh}</b> new</span><span><b>${st.learned}</b> learned</span>
+      <span class="pbar"><i style="width:${st.total ? 100 * st.learned / st.total : 0}%"></i></span></div></div>`;
+    const keep = () => { u.csub = $("#cs-sub").value; u.cdeck = $("#cs-deck").value; u.ckind = $("#cs-kind").value; save(); cq = null; cards(); };
+    $("#cs-sub").onchange = () => { $("#cs-deck").value = "ALL"; keep(); }; $("#cs-deck").onchange = keep; $("#cs-kind").onchange = keep;
+    $("#cs-go").onclick = () => startCards("due"); $("#cs-all").onclick = () => startCards("all");
+    const box = $("#c-run");
+    if (!cq) { box.innerHTML = ""; return; }
+    if (cq.i >= cq.ids.length) {
+      box.innerHTML = `<div class="card fc-done"><h2>Session finished</h2><p>${cq.done} reviews · ${cq.right} remembered (${cq.done ? Math.round(100 * cq.right / cq.done) : 0}%).</p><button class="btn primary" id="cs-again">Review more</button></div>`;
+      $("#cs-again").onclick = () => startCards("due"); return;
+    }
+    const c = CBY[cq.ids[cq.i]], r = S.cards[c.id];
+    box.innerHTML = `<div class="card fc"><div class="fc-top"><span class="small dim">${esc(c.s)} · ${esc(c.d)}</span><span class="small dim">${cq.i + 1}/${cq.ids.length}${r ? ` · box ${r.b}` : " · new"}</span></div>
+      <div class="fc-q">${c.q}</div>
+      ${cq.shown ? `<div class="fc-a">${c.a}</div><div class="fc-rate"><button class="btn bad" data-rate="0">Again<small>today</small></button><button class="btn" data-rate="1">Hard<small>1 day</small></button><button class="btn primary" data-rate="2">Good<small>${GAP[Math.min(6, (r ? r.b : 1) + 1)]} days</small></button><button class="btn" data-rate="3">Easy<small>${GAP[Math.min(6, (r ? r.b : 1) + 2)]} days</small></button></div>`
+        : `<div class="fc-rate"><button class="btn primary big" id="fc-show">Show answer <small>space</small></button></div>`}
+      <p class="small dim fc-keys">Keys: Space = show · 1 Again · 2 Hard · 3 Good · 4 Easy</p></div>`;
+    if ($("#fc-show")) $("#fc-show").onclick = () => { cq.shown = true; cards(); };
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-rate]"); if (b && cq) rate(+b.dataset.rate); });
+  document.addEventListener("keydown", (e) => {
+    if ($("#v-cards").hidden || !cq || cq.i >= cq.ids.length || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === " " && !cq.shown) { e.preventDefault(); cq.shown = true; cards(); }
+    else if (cq.shown && "1234".includes(e.key)) rate(+e.key - 1);
+  });
+
+  // ---------- study timer (Pomodoro) ----------
+  // Focus sessions are logged per subject in S.sess (synced). A running timer survives reloads.
+  function weekMinutes() {
+    const from = addDays(TODAY, -((new Date(TODAY + "T00:00:00").getDay() + 6) % 7));   // Monday
+    let m = 0; const by = {};
+    for (const k in S.sess) { const s = S.sess[k]; if (s.d >= from) { m += s.m; by[s.c] = (by[s.c] || 0) + s.m; } }
+    return { m, by };
+  }
+  let tick = null;
+  function timerCard() {
+    const el = $("#timer"); if (!el) return;
+    const t = S.ui.timer, subs = D.subjects.filter((s) => s.exam && s.exam >= TODAY).concat(D.subjects.filter((s) => !(s.exam && s.exam >= TODAY)));
+    const w = weekMinutes();
+    if (!t) {
+      el.innerHTML = `<div class="timer-row"><label>Subject<select id="tm-sub">${subs.map((s) => `<option value="${s.code}" ${s.code === S.ui.tsub ? "selected" : ""}>${s.code} · ${esc(s.name)}</option>`).join("")}</select></label>
+        <label>Length<select id="tm-len">${[[25, 5], [50, 10], [15, 3]].map(([f, b]) => `<option value="${f}-${b}" ${S.ui.tlen === `${f}-${b}` ? "selected" : ""}>${f} min focus · ${b} min break</option>`).join("")}</select></label>
+        <button class="btn primary" id="tm-start">Start focus</button></div>
+        <p class="small dim">This week: <b>${(w.m / 60).toFixed(1)} h</b>${Object.keys(w.by).length ? " · " + Object.entries(w.by).sort((a, b) => b[1] - a[1]).map(([c, m]) => `${c} ${Math.round(m)} min`).join(" · ") : ""}</p>`;
+      $("#tm-start").onclick = () => {
+        const [f, b] = $("#tm-len").value.split("-").map(Number); S.ui.tsub = $("#tm-sub").value; S.ui.tlen = $("#tm-len").value;
+        S.ui.timer = { c: S.ui.tsub, start: Date.now(), mins: f, brk: b, phase: "focus" }; save(); timerCard(); timerChip();
+        if (window.Notification && Notification.permission === "default") Notification.requestPermission();
+      };
+      return;
+    }
+    const left = Math.max(0, t.start + t.mins * 60000 - Date.now()), mm = Math.floor(left / 60000), ss = Math.floor(left / 1000) % 60;
+    el.innerHTML = `<div class="timer-run ${t.phase}"><div class="tm-big mono">${mm}:${String(ss).padStart(2, "0")}</div>
+      <div><b>${t.phase === "focus" ? "Focus" : "Break"}</b> · ${esc(t.c)}<br><span class="small dim">${t.phase === "focus" ? "logged to this week when the time is up (or when you stop)" : "stretch, drink water, then go again"}</span></div>
+      <div class="tm-btns">${t.phase === "focus" ? `<button class="btn" id="tm-stop">Stop &amp; log</button>` : `<button class="btn primary" id="tm-next">Start next focus</button>`}<button class="btn" id="tm-cancel">Cancel</button></div></div>`;
+    if ($("#tm-stop")) $("#tm-stop").onclick = () => endFocus(true);
+    if ($("#tm-next")) $("#tm-next").onclick = () => { S.ui.timer = Object.assign({}, t, { start: Date.now(), phase: "focus", mins: Number((S.ui.tlen || "25-5").split("-")[0]) }); save(); timerCard(); timerChip(); };
+    $("#tm-cancel").onclick = () => { S.ui.timer = null; save(); timerCard(); timerChip(); };
+  }
+  function endFocus(early) {
+    const t = S.ui.timer; if (!t || t.phase !== "focus") return;
+    const m = Math.round(Math.min(t.mins * 60000, Date.now() - t.start) / 60000);
+    if (m >= 1) setK("sess", String(t.start), { c: t.c, m, d: iso(new Date(t.start)) });
+    S.ui.timer = Object.assign({}, t, { phase: "break", start: Date.now(), mins: t.brk });
+    save(); ping(early ? "Focus logged" : `Focus done – ${m} min of ${t.c} logged. Take a ${t.brk} min break.`); timerCard();
+  }
+  function ping(msg) {
+    try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = .08; o.start(); o.stop(a.currentTime + .35); } catch (e) {}
+    try { if (window.Notification && Notification.permission === "granted" && document.visibilityState !== "visible") new Notification("ADA study timer", { body: msg, icon: "icon-192.png" }); } catch (e) {}
+    notice(msg, "ok");
+  }
+  function timerChip() {
+    const c = $("#timer-chip"), t = S.ui.timer; if (!c) return;
+    if (!t) { c.hidden = true; document.title = "ADA Degree Monitor"; return; }
+    const left = Math.max(0, t.start + t.mins * 60000 - Date.now()), txt = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
+    c.hidden = false; c.textContent = `${t.phase === "focus" ? "⏱" : "☕"} ${txt}`; c.className = "btn ghost timer-chip " + t.phase;
+    document.title = `${txt} · ${t.phase === "focus" ? t.c : "break"} – ADA`;
+  }
+  function timerLoop() {
+    const t = S.ui.timer;
+    if (t && Date.now() >= t.start + t.mins * 60000) {
+      if (t.phase === "focus") endFocus(false); else { S.ui.timer = null; save(); ping("Break over – ready for the next focus session?"); }
+    }
+    timerChip();
+    if (!$("#v-overview").hidden && S.ui.timer) { const big = document.querySelector(".tm-big"); if (big) { const l = Math.max(0, S.ui.timer.start + S.ui.timer.mins * 60000 - Date.now()); big.textContent = `${Math.floor(l / 60000)}:${String(Math.floor(l / 1000) % 60).padStart(2, "0")}`; } else timerCard(); }
+  }
+  setInterval(timerLoop, 1000);
+  document.addEventListener("click", (e) => { if (e.target.closest("#timer-chip")) location.hash = "#overview"; });
+
+  // ---------- exam readiness ----------
+  function readiness() {
+    const el = $("#ready"); if (!el) return;
+    const subs = D.subjects.filter((s) => s.exam && s.exam >= TODAY).sort((a, b) => a.exam.localeCompare(b.exam));
+    if (!subs.length) { el.innerHTML = `<p class="dim">No upcoming exams.</p>`; return; }
+    el.innerHTML = subs.map((s) => {
+      const ms = s.tasks.length ? s.tasks.filter((t) => S.done[tid(s, t)]).length / s.tasks.length : 0;
+      const secs = (QZ.subjects[s.code] ? QZ.subjects[s.code].sections : []).filter((x) => !x.id.endsWith("-0"));
+      const secDone = secs.length ? secs.filter((x) => S.sec[x.id]).length / secs.length : null;
+      const qb = secs.length ? secs.reduce((n, x) => n + (best(x.id) || 0), 0) / secs.length : null;
+      const sc = CARDS.filter((c) => c.s === s.code), cl = sc.length ? sc.filter((c) => S.cards[c.id] && S.cards[c.id].b >= 4).length / sc.length : null;
+      const parts = [[ms, 0.35]]; if (secDone != null) parts.push([secDone, 0.2]); if (qb != null) parts.push([qb, 0.3]); if (cl != null) parts.push([cl, 0.15]);
+      const wsum = parts.reduce((n, p) => n + p[1], 0), score = parts.reduce((n, p) => n + p[0] * p[1], 0) / wsum;
+      const lvl = score >= 0.75 ? "pass" : score >= 0.45 ? "wait" : "bad";
+      return `<div class="rd"><div class="rd-h"><b>${s.code}</b> <span class="dim">${esc(s.name)}</span><span class="rd-d">${daysTo(s.exam)}d · ${fmt(s.exam)}</span></div>
+        <div class="rd-bar ${lvl}"><i style="width:${Math.round(score * 100)}%"></i><span>${Math.round(score * 100)}%</span></div>
+        <div class="rd-parts small dim">milestones ${pct(ms)}${secDone != null ? ` · sections ${pct(secDone)}` : ""}${qb != null ? ` · quiz avg ${pct(qb)}` : ""}${cl != null ? ` · cards learned ${pct(cl)}` : ""}</div></div>`;
+    }).join("");
+  }
+
   // ---------- shell ----------
   function navCount() { const T = totals(); $("#nav-open").textContent = T.tasks - T.done; }
-  const VIEWS = { overview, milestones, subjects, timetable, guide, materials, learn, quiz, handbook };
+  const VIEWS = { overview, milestones, subjects, timetable, guide, materials, learn, quiz, cards, handbook };
   function route() {
     const v = (location.hash || "#overview").slice(1); const name = v in VIEWS ? v : "overview";
     for (const k in VIEWS) $("#v-" + k).hidden = k !== name;
@@ -545,7 +717,7 @@
     if (a.run && a.quiz.some((q) => q.from && q.from === a.run.t0)) a.run = null;   // finished on another device
     return a;
   }
-  const syncPart = (x) => ({ v: 3, grades: x.grades, done: x.done, mat: x.mat, sec: x.sec, ts: x.ts, quiz: x.quiz, run: x.run, runU: x.runU });
+  const syncPart = (x) => ({ v: 3, grades: x.grades, done: x.done, mat: x.mat, sec: x.sec, cards: x.cards, sess: x.sess, ts: x.ts, quiz: x.quiz, run: x.run, runU: x.runU });
   window.ADA_MERGE = mergeInto;   // exposed for testing
 
   // ---------- cross-device sync through a PRIVATE GitHub repository ----------
@@ -685,7 +857,7 @@
   // works offline and installs as an app when served over https (e.g. GitHub Pages)
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-  applyTheme(); navCount(); route(); showSaved(); syncBadge(); syncNow("open");
+  applyTheme(); navCount(); route(); showSaved(); syncBadge(); timerChip(); syncNow("open");
   if (S.run && answered(S.run)) notice(`You have an unfinished quiz (${answered(S.run)}/${S.run.items.length} answered). <a href="#quiz">Resume it in the Quiz tab →</a>`);
   try { localStorage.setItem(KEY + "-probe", "1"); localStorage.removeItem(KEY + "-probe"); } catch (e) { saveOk = false; showSaved(); }
 })();

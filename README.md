@@ -8,13 +8,14 @@ No install, no build step: open `index.html` in a browser, or use the hosted ver
 
 | Tab | What it does |
 |---|---|
-| **Overview** | GPA, credits, class range, countdown to the next exam, a *degree graph*, a year-long *study activity* heatmap (milestones closed, files ticked and quizzes taken), what is coming up, what to study next, and **weak spots** – section quizzes not yet passed, nearest exam first. |
+| **Overview** | GPA, credits, class range, countdown to the next exam, a *degree graph*, a year-long *study activity* heatmap (milestones closed, files ticked and quizzes taken), what is coming up, what to study next, **weak spots** (section quizzes not yet passed), a **study timer** (Pomodoro, logs minutes per subject; ‘Study this week’ KPI) and **exam readiness** per upcoming exam (milestones, sections, quiz scores and flashcards combined). |
 | **Milestones** | Every subject is a milestone due on its exam date. Lectures, practice sheets, past papers, revision sheets, tutorials, mocks, recall papers and formula sheets are issues – tick one to close it. |
 | **Subjects & grades** | All 15 Level I subjects, credits, exam dates, grade picker, grade points, status, prerequisites, Level I Certificate checks and the First Class "points budget". |
 | **Timetable** | The 2026 Level I lecture schedule from the official sheet, filterable by subject, with exams and deadlines highlighted. |
 | **Study guide** | What to study now, how to study one subject, how subjects connect, handbook rules, exam tactics, where files are. |
 | **Learn** | Each subject split into sections (one per lecture). Tick each file as you cover it; a section is **complete** only when all its files are ticked **and** its quiz is passed at 80%+. |
-| **Quiz** | 469 MCQs covering every lecture of DA1011, DA1013, DA1014, DA1002, DA1004 and DA1005. Pick a subject/section and a length; every attempt gets new questions, is timed, saved and reviewable (your answer, the correct answer and why). Leaderboard of all attempts, per-subject best/average, and *practise my mistakes*. An unfinished quiz is saved after every answer and can be resumed later. |
+| **Quiz** | 519 MCQs (every section has at least 8 question types) covering every lecture of DA1011, DA1013, DA1014, DA1002, DA1004 and DA1005. Pick a subject/section and a length; every attempt gets new questions, is timed, saved and reviewable (your answer, the correct answer and why). Leaderboard of all attempts, per-subject best/average, and *practise my mistakes*. An unfinished quiz is saved after every answer and can be resumed later. **Exam mode**: timed at 1.2 min per question and submitted automatically when time runs out. |
+| **Flashcards** | 523 cards from the recall papers, worked examples and formula sheets (DA1011, DA1013, DA1014), by subject, lesson and type. Spaced repetition: Again / Hard / Good / Easy decide when each card returns. Keyboard: Space, 1–4. |
 | **Materials** | Every study file, organised by semester and subject, with search; open or download any file, or download everything as a zip. |
 | **Handbook** | The 2026 programme handbook inside the app (on phones: opens in your PDF viewer). |
 
@@ -23,7 +24,7 @@ No install, no build step: open `index.html` in a browser, or use the hosted ver
 Press **Sync** in the top bar. Your progress is stored in a **private** GitHub repository that only you can see (`progress.json`), and every connected laptop, phone and tablet reads and writes it:
 
 * syncs when the app opens, whenever it comes back on screen, when the device is back online, every minute while open, and 2–3 seconds after any change;
-* grades, milestone ticks, file ticks, completed sections, every quiz attempt and an unfinished quiz are shared (layout preferences such as open sections stay per device);
+* grades, milestone ticks, file ticks, completed sections, every quiz attempt, an unfinished quiz, flashcard progress and study-timer sessions are shared (layout preferences such as open sections stay per device);
 * changes made on two devices are merged item by item – the newest change wins (including un-ticking), quiz attempts from all devices are kept, and simultaneous saves are retried automatically;
 * the access key is stored only on the device, sent only to GitHub, never put in Backup files, and can only reach that one private repository.
 
@@ -45,4 +46,5 @@ The layout adapts to phones, tablets and desktops (tested at 360, 390, 768 and 1
 ```bash
 python tools/build_data.py "path/to/study/folder"   # subjects, tasks, timetable, materials list
 python tools/quiz/build_quiz.py                      # quiz bank and Learn sections
+python tools/cards/build_cards.py                    # flashcards
 ```

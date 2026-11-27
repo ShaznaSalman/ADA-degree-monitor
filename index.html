@@ -28,11 +28,13 @@
       <a href="#guide" data-v="guide">Study guide</a>
       <a href="#learn" data-v="learn">Learn</a>
       <a href="#quiz" data-v="quiz">Quiz</a>
+      <a href="#cards" data-v="cards">Flashcards</a>
       <a href="#materials" data-v="materials">Materials</a>
       <a href="#handbook" data-v="handbook">Handbook</a>
     </nav>
     <div class="bar-tools">
       <button id="theme" class="icon-btn" title="Switch light / dark" aria-label="Switch light or dark theme">◐</button>
+      <button id="timer-chip" class="btn ghost timer-chip" hidden title="Study timer – open the Overview">⏱</button>
       <button id="sync-btn" class="btn ghost sync off" title="Set up sync so every device shows the same progress">Sync</button>
       <button id="export" class="btn ghost" title="Download a backup of your progress">Backup</button>
       <label class="btn ghost" title="Load a backup file">Restore<input id="import" type="file" accept="application/json" hidden></label>
@@ -94,6 +96,10 @@
       <div class="card"><div class="card-h"><h2>Next up</h2><a class="small" href="#timetable">full timetable →</a></div><ul id="upcoming" class="list"></ul></div>
       <div class="card"><div class="card-h"><h2>Do this next</h2><a class="small" href="#milestones">all milestones →</a></div><ul id="nextdo" class="list"></ul></div>
     </div>
+    <div class="two">
+      <div class="card"><div class="card-h"><h2>Study timer</h2><span class="small dim">focus sessions are logged per subject</span></div><div id="timer"></div></div>
+      <div class="card"><div class="card-h"><h2>Exam readiness</h2><span class="small dim">milestones · sections · quiz scores · flashcards</span></div><div id="ready"></div></div>
+    </div>
     <div class="card"><div class="card-h"><h2>Weak spots to revise</h2><span class="small dim">sections not yet passed at 80%, nearest exam first · tap to quiz</span></div><ul id="weak" class="list weak"></ul></div>
   </section>
 
@@ -150,6 +156,13 @@
     <div id="q-board"></div>
   </section>
 
+  <!-- FLASHCARDS -->
+  <section id="v-cards" class="view" hidden>
+    <div class="head-row"><h1>Flashcards</h1><span class="dim small">Every definition, formula and worked example from the recall papers. Rate each card – the ones you find hard come back sooner (spaced repetition).</span></div>
+    <div id="c-setup"></div>
+    <div id="c-run"></div>
+  </section>
+
   <!-- HANDBOOK -->
   <section id="v-handbook" class="view" hidden>
     <div class="head-row"><h1>Handbook</h1><div class="chips" id="hb-links"></div></div>
@@ -171,6 +184,7 @@
 <script src="data/timetable.js"></script>
 <script src="data/materials.js"></script>
 <script src="data/quiz.js"></script>
+<script src="data/cards.js"></script>
 <script src="personal/my-data.js" onerror="window.PERSONAL = window.PERSONAL || null"></script>
 <script src="app.js"></script>
 </body>
