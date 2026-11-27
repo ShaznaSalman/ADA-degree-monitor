@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADA Degree Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="#overview"><span class="logo-mark" aria-hidden="true"></span>ADA<span class="dim">/</span>degree-monitor</a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#overview" data-v="overview">Overview</a>
+      <a href="#milestones" data-v="milestones">Milestones <span class="count" id="nav-open"></span></a>
+      <a href="#subjects" data-v="subjects">Subjects &amp; grades</a>
+      <a href="#timetable" data-v="timetable">Timetable</a>
+      <a href="#guide" data-v="guide">Study guide</a>
+    </nav>
+    <div class="bar-tools">
+      <button id="theme" class="icon-btn" title="Switch light / dark" aria-label="Switch light or dark theme">◐</button>
+      <button id="export" class="btn ghost" title="Download a backup of your progress">Backup</button>
+      <label class="btn ghost" title="Load a backup file">Restore<input id="import" type="file" accept="application/json" hidden></label>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- OVERVIEW -->
+  <section id="v-overview" class="view">
+    <div class="profile-row">
+      <aside class="profile card">
+        <div class="avatar" id="avatar">ADA</div>
+        <h1 id="p-name">Applied Data Analytics</h1>
+        <p class="mono dim" id="p-index">index not set</p>
+        <p class="small" id="p-prog"></p>
+        <div class="pstats">
+          <div><b id="k-gpa">–</b><span>GPA</span></div>
+          <div><b id="k-cred">–</b><span>credits</span></div>
+          <div><b id="k-done">–</b><span>tasks done</span></div>
+        </div>
+        <div class="class-pill" id="k-class">No grades yet</div>
+      </aside>
+      <div class="ov-main">
+        <div class="kpis" id="kpis"></div>
+        <div class="card">
+          <div class="card-h"><h2>Degree graph</h2><span class="small dim">every subject is a commit · filled = passed</span></div>
+          <div id="graph" class="graph"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2 id="heat-title">Study activity</h2><span class="small dim">one square per day · darker = more tasks closed</span></div>
+      <div id="heat" class="heat-wrap"></div>
+    </div>
+    <div class="two">
+      <div class="card"><div class="card-h"><h2>Next up</h2><a class="small" href="#timetable">full timetable →</a></div><ul id="upcoming" class="list"></ul></div>
+      <div class="card"><div class="card-h"><h2>Do this next</h2><a class="small" href="#milestones">all milestones →</a></div><ul id="nextdo" class="list"></ul></div>
+    </div>
+  </section>
+
+  <!-- MILESTONES -->
+  <section id="v-milestones" class="view" hidden>
+    <div class="head-row">
+      <h1>Milestones</h1>
+      <div class="seg" role="tablist" aria-label="Filter milestones">
+        <button data-f="open" class="on">Open</button><button data-f="closed">Closed</button><button data-f="all">All</button>
+      </div>
+    </div>
+    <p class="dim small">Each subject is a milestone due on its exam date. Every lecture, practice sheet, past paper, revision sheet, tutorial and mock is an issue: tick it to close it.</p>
+    <div id="mlist"></div>
+  </section>
+
+  <!-- SUBJECTS -->
+  <section id="v-subjects" class="view" hidden>
+    <div class="head-row"><h1>Subjects &amp; grades</h1><span class="dim small">Choose a grade when results come out; GPA and certificate checks update instantly.</span></div>
+    <div class="kpis" id="kpis2"></div>
+    <div class="card table-card"><div class="scroll"><table id="subj-table"></table></div></div>
+    <div class="two">
+      <div class="card"><div class="card-h"><h2>Level I Certificate</h2><span class="small dim">Handbook 6.1</span></div><ul id="cert" class="checks"></ul></div>
+      <div class="card"><div class="card-h"><h2>First Class budget</h2><span class="small dim">GPA ≥ 3.70 over 90 credits</span></div><div id="budget"></div></div>
+    </div>
+  </section>
+
+  <!-- TIMETABLE -->
+  <section id="v-timetable" class="view" hidden>
+    <div class="head-row"><h1>Timetable</h1><div class="chips" id="tt-filter"></div></div>
+    <p class="dim small">Level I lecture schedule 2026, read from the official sheet. Exams and deadlines are highlighted.</p>
+    <div id="tt"></div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="v-guide" class="view" hidden>
+    <h1>Study guide</h1>
+    <div id="guide"></div>
+  </section>
+</main>
+<footer class="wrap foot dim small">Progress is saved in this browser only. Use <b>Backup</b> to keep a copy or move to another device.</footer>
+
+<script src="data/degree.js"></script>
+<script src="data/timetable.js"></script>
+<script src="personal/my-data.js" onerror="window.PERSONAL = window.PERSONAL || null"></script>
+<script src="app.js"></script>
+</body>
+</html>

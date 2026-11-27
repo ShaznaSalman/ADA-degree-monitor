@@ -1,0 +1,8 @@
+# personal data (index number, grades) - stays on this computer only
+personal/
+*.backup.json
+ada-monitor-backup-*.json
+# never commit study material or credentials
+*.pdf
+*.csv
+__pycache__/
