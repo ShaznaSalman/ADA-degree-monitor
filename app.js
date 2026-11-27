@@ -26,7 +26,7 @@
   function loadState() {
     let x = {};
     try { x = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { x = {}; }
-    const s = Object.assign({ v: 2, grades: {}, done: {}, theme: null, mat: {}, quiz: [], sec: {}, run: null, saved: null, lastBackup: null }, x);
+    const s = Object.assign({ v: 3, grades: {}, done: {}, theme: null, mat: {}, quiz: [], sec: {}, run: null, runU: 0, ts: {}, saved: null, lastBackup: null }, x);
     s.ui = Object.assign({}, UI_DEFAULT, x.ui || {});
     if (P && P.grades) for (const k in P.grades) if (!(k in s.grades)) s.grades[k] = P.grades[k];
     return s;
@@ -35,8 +35,12 @@
   let saveOk = true;
   function save() {
     try { S.saved = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); saveOk = true; } catch (e) { saveOk = false; }
-    showSaved();
+    showSaved(); if (typeof schedulePush === "function") schedulePush();
   }
+  // every change to synced progress records WHEN it happened (also for un-ticks), so devices can be merged item by item
+  const MAPS = ["grades", "done", "mat", "sec"];
+  function setK(map, k, v) { if (v == null || v === "") delete S[map][k]; else S[map][k] = v; S.ts[map + "|" + k] = Date.now(); }
+  function setRun(r) { S.run = r; S.runU = Date.now(); }
   // ask the browser not to evict our data (honoured on installed apps / https)
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   const tid = (s, t) => `${s.code}|${t.id}`;
@@ -216,7 +220,7 @@
   document.addEventListener("change", (e) => {
     const id = e.target.dataset && e.target.dataset.id;
     if (!id) return;
-    if (e.target.checked) S.done[id] = TODAY; else delete S.done[id];
+    setK("done", id, e.target.checked ? TODAY : null);
     save(); navCount(); milestones();
   });
 
@@ -249,7 +253,7 @@
   }
   document.addEventListener("input", (e) => {
     const c = e.target.dataset && e.target.dataset.g; if (!c) return;
-    if (e.target.value) S.grades[c] = e.target.value; else delete S.grades[c];
+    setK("grades", c, e.target.value || null);
     save(); subjects();
   });
 
@@ -363,7 +367,7 @@
     const quizOk = !needQuiz || (b != null && b >= PASS), filesOk = ticked === sec.files.length;
     return { ticked, total: sec.files.length, b, needQuiz, quizOk, filesOk, done: quizOk && filesOk && (sec.files.length > 0 || needQuiz) };
   }
-  function syncSec(id) { const st = secState(secById(id)); if (st.done) { if (!S.sec[id]) S.sec[id] = TODAY; } else delete S.sec[id]; }
+  function syncSec(id) { const st = secState(secById(id)); if (st.done) { if (!S.sec[id]) setK("sec", id, TODAY); } else if (S.sec[id]) setK("sec", id, null); }
 
   function learn() {
     // subjects with a quiz bank first (soonest exam first), then the rest in course order
@@ -386,7 +390,7 @@
   }
   document.addEventListener("change", (e) => {
     const m = e.target.dataset && e.target.dataset.mat;
-    if (m) { if (e.target.checked) S.mat[m] = TODAY; else delete S.mat[m]; syncSec(e.target.dataset.sec); save(); const y = window.scrollY; learn(); window.scrollTo(0, y); }
+    if (m) { setK("mat", m, e.target.checked ? TODAY : null); syncSec(e.target.dataset.sec); save(); const y = window.scrollY; learn(); window.scrollTo(0, y); }
   });
 
   // ----- quiz -----
@@ -407,8 +411,8 @@
     if (S.run && answered(S.run) && !confirm(`Start a new quiz? Your unfinished quiz (${answered(S.run)}/${S.run.items.length} answered) will be discarded.`)) return;
     const groups = {}; for (const q of P) (groups[q.g] = groups[q.g] || []).push(q);
     const pick = shuffle(Object.values(groups)).slice(0, n).map((g) => g[Math.floor(Math.random() * g.length)]);
-    run = S.run = { scope, t0: Date.now(), items: pick.map((q) => ({ q: q.id, ord: q.k ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)), c: -1 })) };
-    save(); shown = null; location.hash = "#quiz"; quiz(); window.scrollTo(0, 0);
+    run = { scope, t0: Date.now(), items: pick.map((q) => ({ q: q.id, ord: q.k ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)), c: -1 })) };
+    setRun(run); save(); shown = null; location.hash = "#quiz"; quiz(); window.scrollTo(0, 0);
   }
   function qBlock(it, i, review) {
     const q = QBY[it.q]; if (!q) return "";
@@ -426,7 +430,7 @@
       <label>Questions<select id="qs-n"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label>
       <button class="btn primary" id="qs-go">Start</button><button class="btn" data-start="MISTAKES">Practise my mistakes</button></div>
       ${!run && S.run ? `<div class="resume"><span>Unfinished quiz: <b>${esc(scopeTitle(S.run.scope))}</b> · ${answered(S.run)}/${S.run.items.length} answered</span><button class="btn primary sm" id="q-resume">Resume</button><button class="btn sm" id="q-discard">Discard</button></div>` : ""}</div>`;
-    if ($("#q-resume")) { $("#q-resume").onclick = () => { run = S.run; shown = null; quiz(); }; $("#q-discard").onclick = () => { if (confirm("Discard the unfinished quiz?")) { S.run = null; save(); quiz(); } }; }
+    if ($("#q-resume")) { $("#q-resume").onclick = () => { run = S.run; shown = null; quiz(); }; $("#q-discard").onclick = () => { if (confirm("Discard the unfinished quiz?")) { setRun(null); save(); quiz(); } }; }
     const fillSec = () => { const c = $("#qs-sub").value; $("#qs-sec").innerHTML = c === "ALL" ? `<option value="ALL">All</option>` :
       QZ.subjects[c].sections.map((s) => `<option value="${s.id}">${s.id.endsWith("-0") ? "Whole subject" : esc(s.title)} (${s.nq})</option>`).join(""); };
     if ([...$("#qs-sub").options].some((o) => o.value === S.ui.qsub)) $("#qs-sub").value = S.ui.qsub;
@@ -443,14 +447,14 @@
         <form id="qform">${run.items.map((it, i) => qBlock(it, i, false)).join("")}
         <div class="qbar"><div class="qprog"><i id="q-fill"></i></div><span class="small" id="q-left"></span><button class="btn primary" type="submit">Submit answers</button><button class="btn" type="button" id="q-cancel">Cancel</button></div></form></div>`;
       const left = () => { const a = answered(run), n = run.items.length; $("#q-left").textContent = `${a}/${n} answered · saved`; $("#q-fill").style.width = (100 * a / n) + "%"; };
-      $("#qform").addEventListener("change", (e) => { const i = +e.target.name.slice(1); run.items[i].c = +e.target.value; S.run = run; save(); left(); }); left();
-      $("#q-cancel").onclick = () => { if (answered(run) && !confirm("Cancel this quiz? Your answers so far will be discarded.")) return; run = S.run = null; save(); quiz(); };
+      $("#qform").addEventListener("change", (e) => { const i = +e.target.name.slice(1); run.items[i].c = +e.target.value; setRun(run); save(); left(); }); left();
+      $("#q-cancel").onclick = () => { if (answered(run) && !confirm("Cancel this quiz? Your answers so far will be discarded.")) return; run = null; setRun(null); save(); quiz(); };
       $("#qform").onsubmit = (e) => {
         e.preventDefault(); const un = run.items.filter((x) => x.c < 0).length;
         if (un && !confirm(`${un} question${un > 1 ? "s are" : " is"} unanswered and will be marked wrong. Submit anyway?`)) return;
         const score = run.items.filter((it) => it.c === QBY[it.q].a).length;
-        const a = { id: Date.now(), scope: run.scope, n: run.items.length, score, items: run.items, secs: run.t0 ? Math.round((Date.now() - run.t0) / 1000) : null }; S.quiz.push(a);
-        if (/^DA\d{4}-\d+$/.test(run.scope)) syncSec(run.scope); run = S.run = null; save(); shown = a.id; onlyWrong = false; quiz(); window.scrollTo(0, 0);
+        const a = { id: Date.now(), scope: run.scope, n: run.items.length, score, items: run.items, secs: run.t0 ? Math.round((Date.now() - run.t0) / 1000) : null, from: run.t0 }; S.quiz.push(a);
+        if (/^DA\d{4}-\d+$/.test(run.scope)) syncSec(run.scope); run = null; setRun(null); save(); shown = a.id; onlyWrong = false; quiz(); window.scrollTo(0, 0);
       };
     } else if (shown) {
       const a = S.quiz.find((x) => x.id === shown);
@@ -509,18 +513,148 @@
   $("#import").addEventListener("change", (e) => {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = () => { try { const x = JSON.parse(r.result); S.grades = Object.assign(S.grades, x.grades || {}); S.done = Object.assign(S.done, x.done || {});
-        S.mat = Object.assign(S.mat, x.mat || {}); S.sec = Object.assign(S.sec, x.sec || {});
-        const have = new Set(S.quiz.map((a) => a.id)); for (const a of x.quiz || []) if (!have.has(a.id)) S.quiz.push(a);
-        S.quiz.sort((a, b) => a.id - b.id);
-        if (!S.run && x.run) S.run = x.run;
-        if (x.theme && !S.theme) S.theme = x.theme;
+    r.onload = () => { try { const x = JSON.parse(r.result); if (!x || typeof x !== "object" || !x.done) throw 0;
+        mergeInto(S, x); if (x.theme && !S.theme) S.theme = x.theme;
         save(); applyTheme(); navCount(); route();
         notice(`Restored: ${Object.keys(x.done || {}).length} milestone ticks, ${Object.keys(x.mat || {}).length} file ticks, ${(x.quiz || []).length} quiz attempts.`, "ok");
       } catch (err) { alert("That file is not a valid backup."); } e.target.value = ""; };
     r.readAsText(f);
   });
   window.addEventListener("hashchange", route);
+
+  // ---------- merging two copies of the progress (Restore + cross-device sync) ----------
+  // grades/done/mat/sec: every key has a time stamp in ts – the newer change wins (un-ticks too).
+  // Equal stamps (older data without stamps): keep the item if either side has it. Quiz attempts are unioned.
+  function mergeInto(a, b) {
+    a.ts = a.ts || {}; const bts = b.ts || {};
+    for (const m of MAPS) {
+      a[m] = a[m] || {}; const bm = b[m] || {};
+      const keys = new Set([...Object.keys(a[m]), ...Object.keys(bm)]);
+      for (const k in a.ts) if (k.startsWith(m + "|")) keys.add(k.slice(m.length + 1));
+      for (const k in bts) if (k.startsWith(m + "|")) keys.add(k.slice(m.length + 1));
+      for (const k of keys) {
+        const tk = m + "|" + k, ta = a.ts[tk] || 0, tb = bts[tk] || 0;
+        if (tb > ta) { if (k in bm) a[m][k] = bm[k]; else delete a[m][k]; a.ts[tk] = tb; }
+        else if (tb === ta && !(k in a[m]) && (k in bm)) a[m][k] = bm[k];
+      }
+    }
+    const have = new Map((a.quiz || []).map((q) => [q.id, q]));
+    for (const q of b.quiz || []) if (!have.has(q.id)) have.set(q.id, q);
+    a.quiz = [...have.values()].sort((x, y) => x.id - y.id);
+    if ((b.runU || 0) > (a.runU || 0)) { a.run = b.run || null; a.runU = b.runU; }
+    if (a.run && a.quiz.some((q) => q.from && q.from === a.run.t0)) a.run = null;   // finished on another device
+    return a;
+  }
+  const syncPart = (x) => ({ v: 3, grades: x.grades, done: x.done, mat: x.mat, sec: x.sec, ts: x.ts, quiz: x.quiz, run: x.run, runU: x.runU });
+  window.ADA_MERGE = mergeInto;   // exposed for testing
+
+  // ---------- cross-device sync through a PRIVATE GitHub repository ----------
+  // The access key is stored only on this device, is sent only to api.github.com, and is NOT put in Backup files.
+  const SKEY = "ada-monitor-sync";
+  let SY = {}; try { SY = JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { SY = {}; }
+  const syncOn = () => !!(SY.owner && SY.repo && SY.token);
+  const syncState = { busy: false, last: SY.last || null, err: "", dirty: false, timer: null, sha: null, lastBody: null };
+  const b64e = (str) => { const by = new TextEncoder().encode(str); let bin = ""; for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(bin); };
+  const b64d = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+  function gh(method, body) {
+    const url = `https://api.github.com/repos/${encodeURIComponent(SY.owner)}/${encodeURIComponent(SY.repo)}/contents/progress.json`;
+    return fetch(url + (method === "GET" ? `?t=${Date.now()}` : ""), { method, cache: "no-store",
+      headers: Object.assign({ Authorization: "Bearer " + SY.token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }, body ? { "Content-Type": "application/json" } : {}),
+      body: body ? JSON.stringify(body) : undefined });
+  }
+  const ghErr = (st) => st === 401 ? "the access key was rejected (expired or mistyped)" :
+    st === 403 || st === 404 ? "the key cannot use this repository – check the owner/repository names and that the key has Contents: Read and write" : `GitHub error ${st}`;
+  async function pull() {                     // fetch the shared copy and merge it into this device; true if anything changed here
+    const r = await gh("GET");
+    if (r.status === 404) {                   // file not created yet – but make sure the repository itself is reachable
+      const rr = await fetch(`https://api.github.com/repos/${encodeURIComponent(SY.owner)}/${encodeURIComponent(SY.repo)}`, { cache: "no-store", headers: { Authorization: "Bearer " + SY.token, Accept: "application/vnd.github+json" } });
+      if (!rr.ok) throw new Error(ghErr(rr.status));
+      syncState.sha = null; syncState.lastBody = null; return false;
+    }
+    if (!r.ok) throw new Error(ghErr(r.status));
+    const j = await r.json(); syncState.sha = j.sha;
+    const remote = JSON.parse(b64d(j.content || "") || "{}");
+    const before = JSON.stringify(syncPart(S));
+    mergeInto(S, remote);
+    syncState.lastBody = JSON.stringify(syncPart(remote));
+    return JSON.stringify(syncPart(S)) !== before;
+  }
+  async function push() {                     // write this device's merged copy (only if different)
+    const body = JSON.stringify(syncPart(S));
+    if (body === syncState.lastBody) return;
+    const r = await gh("PUT", Object.assign({ message: `progress ${new Date().toISOString()}`, content: b64e(body) }, syncState.sha ? { sha: syncState.sha } : {}));
+    if (r.status === 409 || r.status === 422) throw Object.assign(new Error("conflict"), { conflict: true });
+    if (!r.ok) throw new Error(ghErr(r.status));
+    const j = await r.json(); syncState.sha = j.content && j.content.sha; syncState.lastBody = body;
+  }
+  async function syncNow(reason) {
+    if (!syncOn()) return;
+    if (syncState.busy) { syncState.dirty = true; return; }
+    if (!navigator.onLine) { syncState.err = "offline – changes are kept and will sync when you are back online"; syncBadge(); return; }
+    syncState.busy = true; syncState.err = ""; syncBadge();
+    try {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const changed = await pull();
+        if (changed) { localWrite(); refreshView(); }
+        try { await push(); break; } catch (e) { if (!e.conflict || attempt === 2) throw e; }   // another device wrote first → pull, merge, retry
+      }
+      syncState.last = SY.last = Date.now(); localStorage.setItem(SKEY, JSON.stringify(SY));
+    } catch (e) { syncState.err = (e && e.message) || "could not reach GitHub"; }
+    syncState.busy = false; syncBadge();
+    if (syncState.dirty) { syncState.dirty = false; schedulePush(); }
+  }
+  function schedulePush() { if (!syncOn()) return; clearTimeout(syncState.timer); syncState.timer = setTimeout(() => syncNow("change"), 2500); }
+  function localWrite() { try { S.saved = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function refreshView() {
+    if (run && !S.run) { run = null; notice("Your unfinished quiz was finished or discarded on another device.", "ok"); }
+    else if (run && S.run && S.run.t0 === run.t0) run = S.run;
+    const typing = document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+    if (!typing) { const y = window.scrollY; navCount(); route(); window.scrollTo(0, y); }
+    showSaved();
+  }
+  function syncBadge() {
+    const b = $("#sync-btn"); if (!b) return;
+    let cls = "off", txt = "Sync";
+    if (syncOn()) { if (syncState.busy) { cls = "busy"; txt = "Syncing…"; } else if (syncState.err) { cls = "err"; txt = "Sync ⚠"; } else { cls = "ok"; txt = "Synced"; } }
+    b.className = "btn ghost sync " + cls; b.textContent = txt;
+    b.title = !syncOn() ? "Set up sync so every device shows the same progress" : syncState.err ? "Sync problem: " + syncState.err : syncState.last ? "Last synced " + new Date(syncState.last).toLocaleString() : "Sync is on";
+    const st = $("#sync-status");
+    if (st) st.innerHTML = !syncOn() ? "Sync is <b>off</b> – progress is only on this device." :
+      syncState.err ? `<b class="warn">Problem:</b> ${esc(syncState.err)}` : `Sync is <b>on</b> · ${esc(SY.owner)}/${esc(SY.repo)}${syncState.last ? " · last synced " + new Date(syncState.last).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : ""}.`;
+  }
+  function syncDialog() {
+    $("#sy-owner").value = SY.owner || ""; $("#sy-repo").value = SY.repo || "ADA-progress"; $("#sy-token").value = SY.token ? "••••••••" : "";
+    $("#sy-off").hidden = $("#sy-now").hidden = !syncOn(); $("#sy-msg").textContent = ""; syncBadge();
+    const d = $("#sync-dlg"); if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  }
+  async function syncConnect() {
+    const owner = $("#sy-owner").value.trim().replace(/^@/, ""), repo = $("#sy-repo").value.trim(), tokIn = $("#sy-token").value.trim();
+    const token = tokIn === "••••••••" ? SY.token : tokIn;
+    if (!owner || !repo || !token) { $("#sy-msg").textContent = "Fill in all three boxes."; return; }
+    const prev = SY; SY = { owner, repo, token }; syncState.sha = null; syncState.lastBody = null;
+    $("#sy-msg").textContent = "Connecting…";
+    await syncNow("connect");
+    if (syncState.err) { $("#sy-msg").innerHTML = `<b class="warn">Could not connect:</b> ${esc(syncState.err)}`; SY = prev; syncState.err = ""; syncBadge(); return; }
+    localStorage.setItem(SKEY, JSON.stringify(SY));
+    $("#sy-msg").innerHTML = `<b class="okc">Connected.</b> This device now shares its progress with every device connected to ${esc(owner)}/${esc(repo)}.`;
+    $("#sy-off").hidden = $("#sy-now").hidden = false; syncBadge();
+  }
+  function syncDisconnect() {
+    if (!confirm("Turn sync off on this device? Your progress stays here and on GitHub.")) return;
+    SY = {}; localStorage.removeItem(SKEY); syncState.sha = null; syncState.lastBody = null; syncState.err = ""; syncBadge();
+    $("#sy-off").hidden = $("#sy-now").hidden = true; $("#sy-msg").textContent = "Sync turned off on this device.";
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#sync-btn")) { syncDialog(); return; }
+    if (e.target.closest("#sy-connect")) { syncConnect(); return; }
+    if (e.target.closest("#sy-off")) { syncDisconnect(); return; }
+    if (e.target.closest("#sy-now")) { syncNow("manual").then(() => { $("#sy-msg").innerHTML = syncState.err ? `<b class="warn">${esc(syncState.err)}</b>` : "Synced just now."; }); return; }
+    if (e.target.closest("#sy-close")) { const d = $("#sync-dlg"); d.close ? d.close() : d.removeAttribute("open"); }
+  });
+  // when to sync: on open, whenever the app comes back on screen, when back online, every minute while visible, 2.5 s after any change
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow("visible"); });
+  window.addEventListener("online", () => syncNow("online"));
+  setInterval(() => { if (document.visibilityState === "visible") syncNow("interval"); }, 60000);
 
   // ---------- saving status, backup reminder, notices ----------
   function notice(html, kind) {
@@ -551,7 +685,7 @@
   // works offline and installs as an app when served over https (e.g. GitHub Pages)
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-  applyTheme(); navCount(); route(); showSaved();
+  applyTheme(); navCount(); route(); showSaved(); syncBadge(); syncNow("open");
   if (S.run && answered(S.run)) notice(`You have an unfinished quiz (${answered(S.run)}/${S.run.items.length} answered). <a href="#quiz">Resume it in the Quiz tab →</a>`);
   try { localStorage.setItem(KEY + "-probe", "1"); localStorage.removeItem(KEY + "-probe"); } catch (e) { saveOk = false; showSaved(); }
 })();

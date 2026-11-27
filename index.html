@@ -33,11 +33,33 @@
     </nav>
     <div class="bar-tools">
       <button id="theme" class="icon-btn" title="Switch light / dark" aria-label="Switch light or dark theme">◐</button>
+      <button id="sync-btn" class="btn ghost sync off" title="Set up sync so every device shows the same progress">Sync</button>
       <button id="export" class="btn ghost" title="Download a backup of your progress">Backup</button>
       <label class="btn ghost" title="Load a backup file">Restore<input id="import" type="file" accept="application/json" hidden></label>
     </div>
   </div>
 </header>
+
+<dialog id="sync-dlg" class="dlg" aria-labelledby="sy-title">
+  <div class="dlg-h"><h2 id="sy-title">Same progress on every device</h2><button class="icon-btn" id="sy-close" aria-label="Close">×</button></div>
+  <p class="small" id="sync-status"></p>
+  <p class="small dim">Your progress is kept in a <b>private</b> GitHub repository that only you can see. Every phone, tablet and laptop you connect reads and writes it, so they all show the same ticks, grades, quiz attempts and unfinished quiz. Changes made on two devices are merged item by item (the newest change wins).</p>
+  <details class="setup" open><summary><b>One-time setup</b> (about 3 minutes)</summary>
+    <ol class="small">
+      <li>Create the private store: open <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a> → name <code>ADA-progress</code> → choose <b>Private</b> → tick <b>Add a README file</b> → <b>Create repository</b>.</li>
+      <li>Create a key for it: open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> → any name, expiry e.g. 1 year → <b>Repository access: Only select repositories → ADA-progress</b> → <b>Permissions → Repository permissions → Contents: Read and write</b> → <b>Generate token</b> → copy it.</li>
+      <li>Fill in the boxes below and press <b>Connect</b>. Do the same on each device (keep the key in your password manager or notes so you can paste it on your phone).</li>
+    </ol>
+  </details>
+  <div class="sy-form">
+    <label>GitHub username<input id="sy-owner" autocomplete="username" placeholder="ShaznaSalman"></label>
+    <label>Private repository<input id="sy-repo" placeholder="ADA-progress"></label>
+    <label>Access key (token)<input id="sy-token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+  </div>
+  <p class="small" id="sy-msg" role="status"></p>
+  <div class="dlg-f"><button class="btn primary" id="sy-connect">Connect</button><button class="btn" id="sy-now" hidden>Sync now</button><button class="btn" id="sy-off" hidden>Turn off on this device</button></div>
+  <p class="small dim">The key is stored only on this device and sent only to GitHub. It is never included in Backup files and can be cancelled any time at github.com/settings/personal-access-tokens. Only the key's single private repository is reachable with it.</p>
+</dialog>
 
 <main class="wrap">
   <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
@@ -143,7 +165,7 @@
   </section>
 </main>
 <footer class="wrap foot dim small"><span id="saved">Progress is saved in this browser.</span> <span id="backup-info"></span>
-  <span class="foot-note">Everything (ticks, grades, quiz attempts, open sections, filters, an unfinished quiz) is kept for your next visit on this device. Use <b>Backup</b> → <b>Restore</b> to move it to another device.</span></footer>
+  <span class="foot-note">Everything (ticks, grades, quiz attempts, an unfinished quiz, open sections, filters) is kept for your next visit. Press <b>Sync</b> to have the same progress on every device.</span></footer>
 
 <script src="data/degree.js"></script>
 <script src="data/timetable.js"></script>

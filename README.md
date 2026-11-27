@@ -18,23 +18,22 @@ No install, no build step: open `index.html` in a browser, or use the hosted ver
 | **Materials** | Every study file, organised by semester and subject, with search; open or download any file, or download everything as a zip. |
 | **Handbook** | The 2026 programme handbook inside the app (on phones: opens in your PDF viewer). |
 
-## Your progress is kept between sessions
+## Same progress on every device (Sync)
 
-Everything is saved in the browser after every change: grades, milestone ticks, file ticks, section completion, every quiz attempt, an unfinished quiz, which subjects/sections are open, filters, the materials search, quiz settings and the theme. The footer shows when it was last saved and when you last made a backup.
+Press **Sync** in the top bar. Your progress is stored in a **private** GitHub repository that only you can see (`progress.json`), and every connected laptop, phone and tablet reads and writes it:
 
-* Data stays on **this device and browser** (`localStorage`). Private/incognito windows do not keep it – the app warns you if saving is blocked.
-* **Backup** downloads a file with everything; **Restore** on another device (or browser) merges it in. The app reminds you if you have no backup or the last one is over 7 days old.
-* Two open tabs stay in sync.
+* syncs when the app opens, whenever it comes back on screen, when the device is back online, every minute while open, and 2–3 seconds after any change;
+* grades, milestone ticks, file ticks, completed sections, every quiz attempt and an unfinished quiz are shared (layout preferences such as open sections stay per device);
+* changes made on two devices are merged item by item – the newest change wins (including un-ticking), quiz attempts from all devices are kept, and simultaneous saves are retried automatically;
+* the access key is stored only on the device, sent only to GitHub, never put in Backup files, and can only reach that one private repository.
 
-## Use it on your phone (all devices)
+One-time setup (the Sync window shows these steps with links): create a private repository `ADA-progress` with a README → create a fine-grained token with access to only that repository and **Contents: Read and write** → paste username, repository and token into the Sync window on each device.
 
-The layout adapts to phones, tablets and desktops (tested at 360 px, 390 px, 768 px and 1366 px wide, no sideways scrolling). To open it on a phone, host it with GitHub Pages:
+Without Sync, progress is still saved on the device after every change, and **Backup / Restore** can carry it to another device.
 
-1. On GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**.
-2. After a minute it is live at `https://<your-username>.github.io/ADA-degree-monitor/`.
-3. On the phone, open that link and choose **Add to Home screen / Install app**. It then opens like an app and works offline; study files you have opened once are also available offline.
+## Use it on your phone
 
-Progress on the phone is separate from the laptop – use **Backup** on one and **Restore** on the other to carry it across.
+The layout adapts to phones, tablets and desktops (tested at 360, 390, 768 and 1366 px wide). Host it with GitHub Pages (**Settings → Pages → Deploy from a branch → `main` / root**), open `https://<username>.github.io/ADA-degree-monitor/` on the phone and choose **Add to Home screen** – it then opens like an app and works offline.
 
 ## Privacy
 

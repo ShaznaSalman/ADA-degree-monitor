@@ -294,3 +294,20 @@ select { font: inherit; background: var(--surface); color: var(--ink); border: 1
   .bar, .foot, .notice, .qbar { display: none !important; }
   body { background: #fff; }
 }
+
+/* ---------- sync button + dialog ---------- */
+.btn.sync { position: relative; padding-left: 26px; }
+.btn.sync::before { content: ""; position: absolute; left: 10px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--up); }
+.btn.sync.ok::before { background: var(--pass); } .btn.sync.err::before { background: var(--bad); }
+.btn.sync.busy::before { background: var(--wait); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.dlg { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); padding: 16px 18px; }
+.dlg::backdrop { background: rgb(0 0 0 / .45); }
+.dlg-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dlg ol { padding-left: 20px; margin: 6px 0; } .dlg li { margin: 5px 0; } .dlg code { font-family: var(--f-mono); background: var(--sunk); padding: 0 4px; border-radius: 4px; }
+.setup { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 8px 0; } .setup summary { cursor: pointer; }
+.sy-form { display: grid; gap: 8px; margin-top: 10px; }
+.sy-form label { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: var(--muted); }
+.sy-form input { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); }
+.dlg-f { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+@media (max-width: 700px) { .btn.sync { padding-left: 22px; } .btn.sync::before { left: 8px; } }
