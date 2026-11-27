@@ -79,27 +79,27 @@
   }
   function graph() {
     const parts = ["1-1", "1-2", "2-1", "2-2"];
-    const colW = 190, x0 = 24, railY = 40;
+    const colW = 270, x0 = 24, railY = 44;
     const maxN = Math.max(...parts.map((p) => D.subjects.filter((s) => `${s.semester}-${s.part}` === p).length));
-    const H = 84 + maxN * 46, W = x0 + parts.length * colW + 150;
-    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Degree progress graph">`;
+    const H = 92 + maxN * 52, W = x0 + parts.length * colW + 190;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Degree progress graph">`;
     svg += `<path class="rail on" d="M4 ${railY} H ${x0 + parts.length * colW - 30}"/><path class="rail" d="M ${x0 + parts.length * colW - 30} ${railY} H ${W - 6}" stroke-dasharray="4 5"/>`;
     parts.forEach((p, i) => {
       const x = x0 + i * colW, subs = D.subjects.filter((s) => `${s.semester}-${s.part}` === p);
       const allPass = subs.every((s) => status(s).c === "pass");
       svg += `<circle cx="${x}" cy="${railY}" r="7" fill="${allPass ? "var(--accent)" : "var(--surface)"}" stroke="var(--accent)" stroke-width="2.5"/>`;
       svg += `<text class="hd" x="${x - 4}" y="${railY - 14}">${PART[p]}</text>`;
-      svg += `<path class="rail${allPass ? " on" : ""}" d="M ${x} ${railY + 7} V ${80 + (subs.length - 1) * 46}"/>`;
+      svg += `<path class="rail${allPass ? " on" : ""}" d="M ${x} ${railY + 7} V ${88 + (subs.length - 1) * 52}"/>`;
       subs.forEach((s, j) => {
-        const st = status(s), y = 80 + j * 46, col = { pass: "var(--pass)", wait: "var(--wait)", bad: "var(--bad)", up: "var(--up)" }[st.c];
+        const st = status(s), y = 88 + j * 52, col = { pass: "var(--pass)", wait: "var(--wait)", bad: "var(--bad)", up: "var(--up)" }[st.c];
         const g = S.grades[s.code] || "";
         svg += `<circle cx="${x}" cy="${y}" r="9" fill="${st.c === "pass" ? col : "var(--surface)"}" stroke="${col}" stroke-width="2.5"><title>${esc(s.code + " " + s.name + " — " + st.t)}</title></circle>`;
-        svg += `<text x="${x + 17}" y="${y - 1}">${s.code}${g ? " · " + esc(g) : ""}</text><text class="lab" x="${x + 17}" y="${y + 14}">${esc(st.t)}</text>`;
+        svg += `<text x="${x + 18}" y="${y - 2}">${s.code}${g ? " · " + esc(g) : ""}</text><text class="lab" x="${x + 18}" y="${y + 16}">${esc(st.t)}</text>`;
       });
     });
     ["Level II", "Level III"].forEach((l, i) => {
-      const x = x0 + parts.length * colW + i * 70 - 4;
-      svg += `<circle cx="${x}" cy="${railY}" r="7" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5"/><text class="lab" x="${x - 24}" y="${railY + 26}">${l}</text>`;
+      const x = x0 + parts.length * colW + i * 95 + 10;
+      svg += `<circle cx="${x}" cy="${railY}" r="7" fill="var(--surface)" stroke="var(--line)" stroke-width="2.5"/><text class="lab" x="${x - 30}" y="${railY + 28}">${l}</text>`;
     });
     $("#graph").innerHTML = svg + "</svg>";
   }
@@ -111,7 +111,7 @@
     let cells = "", months = "", lastM = -1, col = 0, total = 0;
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       const k = iso(d), n = counts[k] || 0, inYear = d.getFullYear() === year;
-      if (d.getDay() === 0) { const m = d.getMonth(); months += `<span style="width:11px">${m !== lastM && inYear ? d.toLocaleDateString(undefined, { month: "short" }) : ""}</span>`; if (inYear) lastM = m; col++; }
+      if (d.getDay() === 0) { const m = d.getMonth(); months += `<span style="width:16px">${m !== lastM && inYear ? d.toLocaleDateString(undefined, { month: "short" }) : ""}</span>`; if (inYear) lastM = m; col++; }
       total += inYear ? n : 0;
       const l = n === 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4;
       cells += `<i data-l="${inYear ? l : 0}" class="${k === TODAY ? "today" : ""}" title="${k}: ${n} task${n === 1 ? "" : "s"} closed" style="${inYear ? "" : "visibility:hidden"}"></i>`;
