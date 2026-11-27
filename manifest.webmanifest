@@ -1,0 +1,16 @@
+{
+  "name": "ADA Degree Monitor",
+  "short_name": "ADA Monitor",
+  "description": "Study tracker for BSc (External) Applied Data Analytics: milestones, grades, timetable, materials, sections and quizzes.",
+  "start_url": "./index.html#overview",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f9",
+  "theme_color": "#0f8f6c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
