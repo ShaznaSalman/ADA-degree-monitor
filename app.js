@@ -289,9 +289,151 @@
   }
   document.addEventListener("input", (e) => { if (e.target.id === "mat-q") { matQ = e.target.value; materials(); } });
 
+  // ---------- learn (sections), quiz, handbook ----------
+  const QZ = window.QUIZ || { subjects: {}, questions: [] };
+  const QBY = Object.fromEntries(QZ.questions.map((q) => [q.id, q]));
+  const PASS = 0.8;
+  S.mat = S.mat || {}; S.quiz = S.quiz || []; S.sec = S.sec || {};
+  const fname = (p) => p.split("/").pop().replace(/\.[^.]+$/, "");
+  const fext = (p) => (p.split(".").pop() || "").toUpperCase();
+  const pct = (x) => x == null ? "–" : Math.round(x * 100) + "%";
+  const when = (t) => new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // sections for every subject: from the quiz data, or (no question bank yet) one section with all its files
+  function sectionsOf(code) {
+    if (QZ.subjects[code]) return QZ.subjects[code].sections;
+    const s = D.subjects.find((x) => x.code === code);
+    const files = MATS.filter((f) => f.group.startsWith(code + " ")).map((f) => f.path);
+    return [{ id: code + "-0", title: "All materials (quiz bank coming soon)", files, nq: 0 }];
+  }
+  const secById = (id) => { const code = id.split("-")[0]; return sectionsOf(code).find((s) => s.id === id); };
+  function scopeTitle(scope) {
+    if (scope === "ALL") return "All subjects (mixed)";
+    if (scope === "MISTAKES") return "My mistakes";
+    const s = secById(scope); return s ? `${scope.split("-")[0]} · ${s.id.endsWith("-0") ? "whole subject" : s.title}` : scope;
+  }
+  function best(scope) { let b = null; for (const a of S.quiz) if (a.scope === scope) { const p = a.score / a.n; if (b == null || p > b) b = p; } return b; }
+  function secState(sec) {
+    const ticked = sec.files.filter((f) => S.mat[f]).length, b = best(sec.id), needQuiz = sec.nq > 0;
+    const quizOk = !needQuiz || (b != null && b >= PASS), filesOk = ticked === sec.files.length;
+    return { ticked, total: sec.files.length, b, needQuiz, quizOk, filesOk, done: quizOk && filesOk && (sec.files.length > 0 || needQuiz) };
+  }
+  function syncSec(id) { const st = secState(secById(id)); if (st.done) { if (!S.sec[id]) S.sec[id] = TODAY; } else delete S.sec[id]; }
+
+  function learn() {
+    // subjects with a quiz bank first (soonest exam first), then the rest in course order
+    const key = (s) => [QZ.subjects[s.code] ? 0 : 1, s.exam && s.exam >= TODAY ? s.exam : "9999"];
+    const order = D.subjects.slice().sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1].localeCompare(y[1]); });
+    $("#learn").innerHTML = order.map((s) => {
+      const secs = sectionsOf(s.code); const sts = secs.map(secState); const done = sts.filter((x) => x.done).length;
+      const files = secs.reduce((n, x) => n + x.files.length, 0), ticked = sts.reduce((n, x) => n + x.ticked, 0);
+      const open = location.hash.includes(s.code);
+      return `<details class="card lsubj" id="L-${s.code}" ${open ? "open" : ""}><summary><span class="code">${s.code}</span><span class="nm">${esc(s.name)}</span>
+        <span class="lmeta">${done}/${secs.length} sections complete · ${ticked}/${files} files</span><span class="pbar"><i style="width:${secs.length ? done / secs.length * 100 : 0}%"></i></span></summary>
+        ${secs.map((sec, i) => { const st = sts[i]; return `<details class="lsec ${st.done ? "ok" : ""}"><summary><span class="tick">${st.done ? "✓" : ""}</span><span>${esc(sec.title)}</span>
+          <span class="lmeta">${st.ticked}/${st.total} files${st.needQuiz ? ` · best quiz ${pct(st.b)}` : ""}</span></summary>
+          <div class="lfiles">${sec.files.map((p) => `<label class="lfile"><input type="checkbox" data-mat="${esc(p)}" data-sec="${sec.id}" ${S.mat[p] ? "checked" : ""}>
+            <a href="${href(p)}" target="_blank" rel="noopener">${esc(fname(p))}</a><span class="ext">${fext(p)}</span></label>`).join("") || `<p class="dim small">No files for this section – use your own lecture notes (Whole subject).</p>`}</div>
+          <div class="lfoot">${st.needQuiz ? `<button class="btn primary" data-start="${sec.id}">${sec.id.endsWith("-0") ? "Full subject quiz" : "Section quiz"} (${Math.min(sec.id.endsWith("-0") ? 30 : 10, sec.nq)} questions)</button>` : `<span class="dim small">Quiz for this subject is not added yet – ticking all files completes the section.</span>`}
+            <span class="small ${st.done ? "okc" : "dim"}">${st.done ? `Complete${S.sec[sec.id] ? " · " + fmt(S.sec[sec.id]) : ""}` : `To complete: ${!st.filesOk ? `tick ${st.total - st.ticked} more file${st.total - st.ticked === 1 ? "" : "s"}` : ""}${!st.filesOk && !st.quizOk ? " and " : ""}${!st.quizOk ? `score ${PASS * 100}%+ on the quiz` : ""}`}</span></div>
+          </details>`; }).join("")}</details>`;
+    }).join("");
+  }
+  document.addEventListener("change", (e) => {
+    const m = e.target.dataset && e.target.dataset.mat;
+    if (m) { if (e.target.checked) S.mat[m] = TODAY; else delete S.mat[m]; syncSec(e.target.dataset.sec); save(); const open = [...document.querySelectorAll("#learn details[open]")].map((d) => d.id || d.querySelector("[data-sec]")?.dataset.sec); learn(); reopen(open); }
+  });
+  function reopen(ids) { document.querySelectorAll("#learn details").forEach((d) => { const id = d.id || d.querySelector("[data-sec]")?.dataset.sec; if (ids.includes(id)) d.open = true; }); }
+
+  // ----- quiz -----
+  let run = null, shown = null, onlyWrong = false;
+  function pool(scope) {
+    if (scope === "ALL") return QZ.questions;
+    if (scope === "MISTAKES") {
+      const last = {}; for (const a of S.quiz) for (const it of a.items) last[it.q] = it.c === QBY[it.q]?.a;
+      return QZ.questions.filter((q) => last[q.id] === false);
+    }
+    if (scope.endsWith("-0")) return QZ.questions.filter((q) => q.s.startsWith(scope.split("-")[0] + "-"));
+    return QZ.questions.filter((q) => q.s === scope);
+  }
+  function startQuiz(scope, n) {
+    const P = pool(scope); if (!P.length) { alert(scope === "MISTAKES" ? "No mistakes to practise – well done!" : "No questions here yet."); return; }
+    const groups = {}; for (const q of P) (groups[q.g] = groups[q.g] || []).push(q);
+    const pick = shuffle(Object.values(groups)).slice(0, n).map((g) => g[Math.floor(Math.random() * g.length)]);
+    run = { scope, items: pick.map((q) => ({ q: q.id, ord: q.k ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)), c: -1 })) };
+    shown = null; location.hash = "#quiz"; quiz(); window.scrollTo(0, 0);
+  }
+  function qBlock(it, i, review) {
+    const q = QBY[it.q]; if (!q) return "";
+    const right = it.c === q.a;
+    return `<div class="qq ${review ? (right ? "r" : "w") : ""}" data-q="${it.q}"><div class="qh"><span class="qn">${i + 1}</span><span>${q.q}</span>${review ? `<span class="qmark">${right ? "✓" : "✗"}</span>` : ""}</div>
+      <div class="opts">${it.ord.map((oi) => { const cls = review ? (oi === q.a ? "good" : oi === it.c ? "bad" : "") : "";
+        return `<label class="opt ${cls}"><input type="radio" name="q${i}" value="${oi}" ${it.c === oi ? "checked" : ""} ${review ? "disabled" : ""}><span>${q.o[oi]}</span>${review && oi === q.a ? `<em>correct</em>` : review && oi === it.c ? `<em>your answer</em>` : ""}</label>`; }).join("")}</div>
+      ${review ? `<div class="expl">${it.c < 0 ? "<b>Not answered.</b> " : ""}<b>Why:</b> ${q.e || "–"}<span class="dim small"> · ${esc(scopeTitle(q.s))}</span></div>` : ""}</div>`;
+  }
+  function quiz() {
+    const subjOpts = Object.keys(QZ.subjects).map((c) => `<option value="${c}">${c} · ${esc((D.subjects.find((s) => s.code === c) || {}).name || "")}</option>`).join("");
+    $("#q-setup").innerHTML = `<div class="card"><div class="card-h"><h2>Start a quiz</h2><span class="small dim">${QZ.questions.length} questions in the bank · pass mark ${PASS * 100}%</span></div>
+      <div class="qform"><label>Subject<select id="qs-sub"><option value="ALL">All subjects (mixed)</option>${subjOpts}</select></label>
+      <label>Section<select id="qs-sec"></select></label>
+      <label>Questions<select id="qs-n"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label>
+      <button class="btn primary" id="qs-go">Start</button><button class="btn" data-start="MISTAKES">Practise my mistakes</button></div></div>`;
+    const fillSec = () => { const c = $("#qs-sub").value; $("#qs-sec").innerHTML = c === "ALL" ? `<option value="ALL">All</option>` :
+      QZ.subjects[c].sections.map((s) => `<option value="${s.id}">${s.id.endsWith("-0") ? "Whole subject" : esc(s.title)} (${s.nq})</option>`).join(""); };
+    $("#qs-sub").onchange = fillSec; fillSec();
+    $("#qs-go").onclick = () => startQuiz($("#qs-sec").value, +$("#qs-n").value);
+
+    const box = $("#q-run");
+    if (run) {
+      box.innerHTML = `<div class="card"><div class="card-h"><h2>${esc(scopeTitle(run.scope))}</h2><span class="small dim">${run.items.length} questions · choose one answer each</span></div>
+        <form id="qform">${run.items.map((it, i) => qBlock(it, i, false)).join("")}
+        <div class="lfoot"><button class="btn primary" type="submit">Submit answers</button><button class="btn" type="button" id="q-cancel">Cancel</button><span class="small dim" id="q-left"></span></div></form></div>`;
+      const left = () => { const n = run.items.filter((x) => x.c < 0).length; $("#q-left").textContent = n ? `${n} unanswered` : "All answered"; };
+      $("#qform").addEventListener("change", (e) => { const i = +e.target.name.slice(1); run.items[i].c = +e.target.value; left(); }); left();
+      $("#q-cancel").onclick = () => { run = null; quiz(); };
+      $("#qform").onsubmit = (e) => {
+        e.preventDefault(); const un = run.items.filter((x) => x.c < 0).length;
+        if (un && !confirm(`${un} question${un > 1 ? "s are" : " is"} unanswered and will be marked wrong. Submit anyway?`)) return;
+        const score = run.items.filter((it) => it.c === QBY[it.q].a).length;
+        const a = { id: Date.now(), scope: run.scope, n: run.items.length, score, items: run.items }; S.quiz.push(a);
+        if (/^DA\d{4}-\d+$/.test(run.scope)) syncSec(run.scope); save(); run = null; shown = a.id; onlyWrong = false; quiz(); window.scrollTo(0, 0);
+      };
+    } else if (shown) {
+      const a = S.quiz.find((x) => x.id === shown);
+      if (a) {
+        const p = a.score / a.n, secQuiz = /^DA\d{4}-\d+$/.test(a.scope);
+        const items = a.items.map((it, i) => [it, i]).filter(([it]) => !onlyWrong || it.c !== QBY[it.q]?.a);
+        box.innerHTML = `<div class="card"><div class="card-h"><h2>Result · ${esc(scopeTitle(a.scope))}</h2><span class="small dim">${when(a.id)}</span></div>
+          <div class="qres ${p >= PASS ? "pass" : "fail"}"><b>${a.score}/${a.n}</b><span>${pct(p)}</span><em>${p >= PASS ? "Passed" : `Below ${PASS * 100}%`}${secQuiz ? (S.sec[a.scope] ? " · section complete ✓" : p >= PASS ? " · tick all the section's files to complete it" : " · section not complete yet") : ""}</em></div>
+          <div class="lfoot"><button class="btn primary" data-start="${a.scope}" data-n="${a.n}">Try again (new questions)</button><button class="btn" id="q-wrong">${onlyWrong ? "Show all questions" : "Show only wrong answers"}</button>${secQuiz ? `<a class="btn" href="#learn">Back to sections</a>` : ""}</div>
+          ${items.map(([it, i]) => qBlock(it, i, true)).join("") || `<p class="dim">No wrong answers. 🎉</p>`}</div>`;
+        $("#q-wrong").onclick = () => { onlyWrong = !onlyWrong; quiz(); };
+      }
+    } else box.innerHTML = "";
+
+    // leaderboard + history
+    const ranked = S.quiz.slice().sort((x, y) => y.score / y.n - x.score / x.n || y.n - x.n || x.id - y.id);
+    const per = {}; for (const a of S.quiz) { const k = a.scope.split("-")[0]; (per[k] = per[k] || []).push(a.score / a.n); }
+    $("#q-board").innerHTML = `<div class="card"><div class="card-h"><h2>Leaderboard</h2><span class="small dim">${S.quiz.length} attempt${S.quiz.length === 1 ? "" : "s"} · best first</span></div>
+      ${Object.keys(per).length ? `<div class="chips qchips">${Object.entries(per).map(([k, v]) => `<span class="chip">${esc(k === "ALL" ? "Mixed" : k === "MISTAKES" ? "Mistakes" : k)} · best ${pct(Math.max(...v))} · avg ${pct(v.reduce((x, y) => x + y, 0) / v.length)} · ${v.length}×</span>`).join("")}</div>` : ""}
+      ${ranked.length ? `<div class="scroll"><table class="lb"><thead><tr><th>#</th><th>Quiz</th><th>Score</th><th>%</th><th>When</th><th></th></tr></thead><tbody>${ranked.map((a, i) =>
+        `<tr class="${a.score / a.n >= PASS ? "pass" : ""}"><td class="mono">${i + 1}</td><td>${esc(scopeTitle(a.scope))}</td><td class="mono">${a.score}/${a.n}</td><td class="mono">${pct(a.score / a.n)}</td><td class="small">${when(a.id)}</td><td><button class="btn sm" data-review="${a.id}">Review</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="dim">No attempts yet – start a quiz above. Every attempt is saved here.</p>`}</div>`;
+  }
+  document.addEventListener("click", (e) => {
+    const st = e.target.closest("[data-start]"); if (st) { e.preventDefault(); const sc = st.dataset.start; startQuiz(sc, +(st.dataset.n || (sc.endsWith("-0") ? 30 : sc === "MISTAKES" ? 20 : 10))); return; }
+    const rv = e.target.closest("[data-review]"); if (rv) { run = null; shown = +rv.dataset.review; onlyWrong = false; quiz(); window.scrollTo(0, 0); }
+  });
+
+  function handbook() {
+    const hb = MATS.find((f) => /handbook/i.test(f.name)), or = MATS.find((f) => /orientation/i.test(f.name));
+    $("#hb-links").innerHTML = hb ? `<a class="btn primary" href="${href(hb.path)}" target="_blank" rel="noopener">Open full screen</a><a class="btn" href="${href(hb.path)}" download>Download (${mb(hb.size)})</a>${or ? `<a class="btn" href="${href(or.path)}" target="_blank" rel="noopener">Orientation programme</a>` : ""}` : "";
+    const fr = $("#hb-frame"); if (hb && !fr.src) fr.src = href(hb.path);
+  }
+
   // ---------- shell ----------
   function navCount() { const T = totals(); $("#nav-open").textContent = T.tasks - T.done; }
-  const VIEWS = { overview, milestones, subjects, timetable, guide, materials };
+  const VIEWS = { overview, milestones, subjects, timetable, guide, materials, learn, quiz, handbook };
   function route() {
     const v = (location.hash || "#overview").slice(1); const name = v in VIEWS ? v : "overview";
     for (const k in VIEWS) $("#v-" + k).hidden = k !== name;
@@ -312,7 +454,9 @@
   $("#import").addEventListener("change", (e) => {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = () => { try { const x = JSON.parse(r.result); S.grades = Object.assign(S.grades, x.grades || {}); S.done = Object.assign(S.done, x.done || {}); save(); navCount(); route(); } catch (err) { alert("That file is not a valid backup."); } };
+    r.onload = () => { try { const x = JSON.parse(r.result); S.grades = Object.assign(S.grades, x.grades || {}); S.done = Object.assign(S.done, x.done || {});
+        S.mat = Object.assign(S.mat, x.mat || {}); S.sec = Object.assign(S.sec, x.sec || {});
+        const have = new Set(S.quiz.map((a) => a.id)); for (const a of x.quiz || []) if (!have.has(a.id)) S.quiz.push(a); save(); navCount(); route(); } catch (err) { alert("That file is not a valid backup."); } };
     r.readAsText(f);
   });
   window.addEventListener("hashchange", route);

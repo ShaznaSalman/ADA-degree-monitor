@@ -7,3 +7,5 @@ ada-monitor-backup-*.json
 materials/**/Results/
 __pycache__/
 materials/**/07 Readings/
+
+tools/quiz/_work/

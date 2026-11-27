@@ -18,7 +18,10 @@
       <a href="#subjects" data-v="subjects">Subjects &amp; grades</a>
       <a href="#timetable" data-v="timetable">Timetable</a>
       <a href="#guide" data-v="guide">Study guide</a>
+      <a href="#learn" data-v="learn">Learn</a>
+      <a href="#quiz" data-v="quiz">Quiz</a>
       <a href="#materials" data-v="materials">Materials</a>
+      <a href="#handbook" data-v="handbook">Handbook</a>
     </nav>
     <div class="bar-tools">
       <button id="theme" class="icon-btn" title="Switch light / dark" aria-label="Switch light or dark theme">◐</button>
@@ -101,6 +104,27 @@
     <div id="mat"></div>
   </section>
 
+  <!-- LEARN -->
+  <section id="v-learn" class="view" hidden>
+    <div class="head-row"><h1>Learn</h1><span class="dim small">Open a subject, then a section. Tick each file when you've covered it, then pass the section quiz (80%+) to mark the section complete.</span></div>
+    <div id="learn" class="learn"></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="v-quiz" class="view" hidden>
+    <div class="head-row"><h1>Quiz</h1><span class="dim small">MCQs for every lecture. Try as many times as you like; each attempt gets new questions and is saved with a full review.</span></div>
+    <div id="q-setup"></div>
+    <div id="q-run"></div>
+    <div id="q-board"></div>
+  </section>
+
+  <!-- HANDBOOK -->
+  <section id="v-handbook" class="view" hidden>
+    <div class="head-row"><h1>Handbook</h1><div class="chips" id="hb-links"></div></div>
+    <p class="dim small">BSc (External) in Applied Data Analytics · 2026 intake. Key rules are summarised in the Study guide tab.</p>
+    <div class="card hb"><iframe id="hb-frame" title="Programme handbook"></iframe></div>
+  </section>
+
   <!-- GUIDE -->
   <section id="v-guide" class="view" hidden>
     <h1>Study guide</h1>
@@ -112,6 +136,7 @@
 <script src="data/degree.js"></script>
 <script src="data/timetable.js"></script>
 <script src="data/materials.js"></script>
+<script src="data/quiz.js"></script>
 <script src="personal/my-data.js" onerror="window.PERSONAL = window.PERSONAL || null"></script>
 <script src="app.js"></script>
 </body>
