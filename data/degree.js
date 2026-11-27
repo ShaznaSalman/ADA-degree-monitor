@@ -1397,12 +1397,6 @@ window.DEGREE = {
    "note": "",
    "tasks": [
     {
-     "id": "notes:Read: DA1014 Short Notes - Part 2 (missing topics and picture slides)",
-     "kind": "notes",
-     "label": "short-notes",
-     "title": "Read: DA1014 Short Notes - Part 2 (missing topics and picture slides)"
-    },
-    {
      "id": "notes:Read: DA1014 Short Notes",
      "kind": "notes",
      "label": "short-notes",
