@@ -68,6 +68,7 @@ def tasks_for(folder):
         for sub, kind, label in [("4 Revision Sheets", "revision", "revision-sheet"), ("7 In-Class Scenarios", "revision", "in-class-scenarios"), ("8 Recall Questions", "revision", "recall-questions"), ("9 Formula Fill-in", "revision", "formula-sheet"), ("../10 Step by Step Guides", "revision", "step-by-step-guide"),
                                  ("3 Tutorials", "tutorial", "tutorial"), ("2 Mock Papers", "mock", "mock-paper")]:
             for f in sorted((ex / sub).glob("*.pdf"), key=lambda p: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", p.name)]):
+                if f.stem.endswith("- Answers"): continue          # answers sit beside questions in the guides folder
                 add(kind, label, clean(f.stem.replace(" - Questions", "")))
     return t
 
