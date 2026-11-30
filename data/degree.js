@@ -1326,6 +1326,12 @@ window.DEGREE = {
      "title": "DA1013 Formula Fill-in"
     },
     {
+     "id": "revision:DA1013 Z-Table Step by Step",
+     "kind": "revision",
+     "label": "z-table-guide",
+     "title": "DA1013 Z-Table Step by Step"
+    },
+    {
      "id": "tutorial:Tutorial 1 - pdf, CDF, expectation, MGF",
      "kind": "tutorial",
      "label": "tutorial",
