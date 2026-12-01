@@ -29,11 +29,14 @@
       <a href="#learn" data-v="learn">Learn</a>
       <a href="#quiz" data-v="quiz">Quiz</a>
       <a href="#cards" data-v="cards">Flashcards</a>
+      <a href="#daily" data-v="daily">Daily ⚔</a>
+      <a href="#steps" data-v="steps">Steps</a>
       <a href="#materials" data-v="materials">Materials</a>
       <a href="#handbook" data-v="handbook">Handbook</a>
     </nav>
     <div class="bar-tools">
       <button id="theme" class="icon-btn" title="Switch light / dark" aria-label="Switch light or dark theme">◐</button>
+      <a id="rank-chip" class="btn ghost rank-chip" href="#daily" hidden>⚔</a>
       <button id="timer-chip" class="btn ghost timer-chip" hidden title="Study timer – open the Overview">⏱</button>
       <button id="sync-btn" class="btn ghost sync off" title="Set up sync so every device shows the same progress">Sync</button>
       <button id="export" class="btn ghost" title="Download a backup of your progress">Backup</button>
@@ -163,6 +166,18 @@
     <div id="c-run"></div>
   </section>
 
+  <!-- DAILY -->
+  <section id="v-daily" class="view" hidden>
+    <div class="head-row"><h1>Daily papers</h1><span class="dim small">A new paper for each subject every day. Finish it the same day to gain rating; every missed paper costs rating. Streaks, leagues, XP and badges.</span></div>
+    <div id="daily"></div>
+  </section>
+
+  <!-- STEPS -->
+  <section id="v-steps" class="view" hidden>
+    <div class="head-row"><h1>Step by step</h1><span class="dim small">Every DA1013 calculation: how to spot it, the rule, why it works – then do one yourself and get each step checked.</span></div>
+    <div id="steps"></div>
+  </section>
+
   <!-- HANDBOOK -->
   <section id="v-handbook" class="view" hidden>
     <div class="head-row"><h1>Handbook</h1><div class="chips" id="hb-links"></div></div>
@@ -185,6 +200,8 @@
 <script src="data/materials.js"></script>
 <script src="data/quiz.js"></script>
 <script src="data/cards.js"></script>
+<script src="data/gen.js"></script>
+<script src="data/steps.js"></script>
 <script src="personal/my-data.js" onerror="window.PERSONAL = window.PERSONAL || null"></script>
 <script src="app.js"></script>
 </body>

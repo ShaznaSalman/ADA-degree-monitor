@@ -15,7 +15,9 @@ No install, no build step: open `index.html` in a browser, or use the hosted ver
 | **Study guide** | What to study now, how to study one subject, how subjects connect, handbook rules, exam tactics, where files are. |
 | **Learn** | Each subject split into sections (one per lecture). Tick each file as you cover it; a section is **complete** only when all its files are ticked **and** its quiz is passed at 80%+. |
 | **Quiz** | 519 MCQs (every section has at least 8 question types) covering every lecture of DA1011, DA1013, DA1014, DA1002, DA1004 and DA1005. Pick a subject/section and a length; every attempt gets new questions, is timed, saved and reviewable (your answer, the correct answer and why). Leaderboard of all attempts, per-subject best/average, and *practise my mistakes*. An unfinished quiz is saved after every answer and can be resumed later. **Exam mode**: timed at 1.2 min per question and submitted automatically when time runs out. |
-| **Flashcards** | 523 cards from the recall papers, worked examples and formula sheets (DA1011, DA1013, DA1014), by subject, lesson and type. Spaced repetition: Again / Hard / Good / Easy decide when each card returns. Keyboard: Space, 1–4. |
+| **Flashcards** | 556 cards from the recall papers, worked examples, formula sheets and the DA1013 method guide (spot it · rule · why), by subject, lesson and type. Spaced repetition: Again / Hard / Good / Easy decide when each card returns. Keyboard: Space, 1–4. |
+| **Daily ⚔** | A new paper for every chosen subject every day (10, 15 or 20 questions). Numeric questions for DA1011, DA1013 and DA1014 are generated from new numbers each day (same paper on every device); concept questions come from the bank, never-seen ones first. Finish a paper the same day for +10 to +30 rating; each missed paper costs −25. Leagues (Iron → Bronze → Silver → Gold → Platinum → Diamond), day streaks, XP and levels from everything you do, 28 badges, a rating graph and an evening reminder. |
+| **Steps** | All 33 DA1013 calculation types: how to spot it, the rule, why it works, a worked example, and a do-along with blanks that are checked as you type (z to 2 d.p., probabilities to 4 d.p.). |
 | **Materials** | Every study file, organised by semester and subject, with search; open or download any file, or download everything as a zip. |
 | **Handbook** | The 2026 programme handbook inside the app (on phones: opens in your PDF viewer). |
 
@@ -47,4 +49,5 @@ The layout adapts to phones, tablets and desktops (tested at 360, 390, 768 and 1
 python tools/build_data.py "path/to/study/folder"   # subjects, tasks, timetable, materials list
 python tools/quiz/build_quiz.py                      # quiz bank and Learn sections
 python tools/cards/build_cards.py                    # flashcards
+python tools/gen/build_gen.py                        # daily-paper question generators (+ z-table)
 ```

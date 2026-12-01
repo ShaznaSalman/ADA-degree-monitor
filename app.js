@@ -22,11 +22,11 @@
   // ---------- state ----------
   // Everything the user does is kept in S and written to localStorage after every change, so the next visit
   // (same device + browser) starts exactly where they left off. Backup/Restore moves S between devices.
-  const UI_DEFAULT = { mFilter: "open", openM: [], ttF: "all", matQ: "", learnOpen: [], qsub: "ALL", qsec: "ALL", qn: 20, qexam: false, csub: "ALL", cdeck: "ALL", ckind: "ALL", tsub: "DA1011", tlen: "25-5", timer: null };
+  const UI_DEFAULT = { mFilter: "open", openM: [], ttF: "all", matQ: "", learnOpen: [], qsub: "ALL", qsec: "ALL", qn: 20, qexam: false, csub: "ALL", cdeck: "ALL", ckind: "ALL", tsub: "DA1011", tlen: "25-5", timer: null, stepOpen: [], dremind: null };
   function loadState() {
     let x = {};
     try { x = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { x = {}; }
-    const s = Object.assign({ v: 3, grades: {}, done: {}, theme: null, mat: {}, quiz: [], sec: {}, run: null, runU: 0, ts: {}, cards: {}, sess: {}, saved: null, lastBackup: null }, x);
+    const s = Object.assign({ v: 3, grades: {}, done: {}, theme: null, mat: {}, quiz: [], sec: {}, run: null, runU: 0, ts: {}, cards: {}, sess: {}, daily: {}, dpaper: {}, dcfg: {}, steps: {}, saved: null, lastBackup: null }, x);
     s.ui = Object.assign({}, UI_DEFAULT, x.ui || {});
     if (P && P.grades) for (const k in P.grades) if (!(k in s.grades)) s.grades[k] = P.grades[k];
     return s;
@@ -38,7 +38,7 @@
     showSaved(); if (typeof schedulePush === "function") schedulePush();
   }
   // every change to synced progress records WHEN it happened (also for un-ticks), so devices can be merged item by item
-  const MAPS = ["grades", "done", "mat", "sec", "cards", "sess"];   // synced maps (cards = flashcard boxes, sess = study sessions)
+  const MAPS = ["grades", "done", "mat", "sec", "cards", "sess", "daily", "dpaper", "dcfg", "steps"];   // synced maps (cards = flashcard boxes, sess = study sessions)
   function setK(map, k, v) { if (v == null || v === "") delete S[map][k]; else S[map][k] = v; S.ts[map + "|" + k] = Date.now(); }
   function setRun(r) { S.run = r; S.runU = Date.now(); }
   // ask the browser not to evict our data (honoured on installed apps / https)
@@ -549,7 +549,7 @@
     $("#c-setup").innerHTML = `<div class="card"><div class="card-h"><h2>Flashcards</h2><span class="small dim">${CARDS.length} cards · ${all.learned} learned · ${all.due} due today across all subjects</span></div>
       <div class="qform"><label>Subject<select id="cs-sub"><option value="ALL">All subjects</option>${subs.map((s) => `<option ${s === u.csub ? "selected" : ""}>${s}</option>`).join("")}</select></label>
       <label>Deck<select id="cs-deck"><option value="ALL">All lessons</option>${decks.map((d) => `<option ${d === u.cdeck ? "selected" : ""} value="${esc(d)}">${esc(d)}</option>`).join("")}</select></label>
-      <label>Type<select id="cs-kind">${[["ALL", "All cards"], ["recall", "Definitions & facts"], ["example", "Worked examples"], ["formula", "Formulas"]].map(([v, l]) => `<option value="${v}" ${v === u.ckind ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label>Type<select id="cs-kind">${[["ALL", "All cards"], ["recall", "Definitions & facts"], ["example", "Worked examples"], ["formula", "Formulas"], ["method", "Methods: spot it · rule · why"]].map(([v, l]) => `<option value="${v}" ${v === u.ckind ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <button class="btn primary" id="cs-go">Review due (${st.due} due · ${Math.min(st.fresh, Math.max(0, 20 - st.due))} new)</button><button class="btn" id="cs-all">Study all in order</button></div>
       <div class="cstats"><span><b>${st.total}</b> cards</span><span><b>${st.due}</b> due</span><span><b>${st.fresh}</b> new</span><span><b>${st.learned}</b> learned</span>
       <span class="pbar"><i style="width:${st.total ? 100 * st.learned / st.total : 0}%"></i></span></div></div>`;
@@ -660,14 +660,306 @@
     }).join("");
   }
 
+  // ---------- daily papers, rating, XP, streaks and badges ----------
+  // Each day every chosen subject gets a NEW paper: numeric questions are generated from fresh random numbers
+  // (data/gen.js, seeded by date + subject so all devices get the same paper) and concept questions come from the
+  // bank, never-seen ones first. A paper only counts on its own day. The rating is recalculated from the saved
+  // history every time (+10…+30 per paper by score, −25 per missed paper), so synced devices always agree.
+  const GEN = window.ADA_GEN || {};
+  const DSUBS = [...new Set([...Object.keys(GEN), ...Object.keys(QZ.subjects || {})])].sort();
+  const PEN = 25, gainOf = (res) => Math.round(10 + 20 * res.score / res.n);
+  const now = () => iso(new Date());
+  const dkey = (d, c) => `${d}|${c}`;
+  const dcfg = () => S.dcfg.cfg || null;
+  function hashStr(s) { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return h >>> 0; }
+  function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function rshuf(r, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function seenBank() { const s = new Set(); for (const a of S.quiz) for (const it of a.items) s.add(it.q); for (const k in S.dpaper) for (const it of S.dpaper[k].items || []) if (it.b) s.add(it.b); return s; }
+  function makePaper(c, d, n) {
+    const r = rng(hashStr(`${d}|${c}|ada-daily`)), G = GEN[c], gens = G ? G.list : [];
+    const bank = (QZ.questions || []).filter((q) => q.s.startsWith(c + "-"));
+    let ng = gens.length ? Math.round(n * G.share) : 0;
+    const seen = seenBank(), groups = {};
+    for (const q of bank) (groups[q.g] = groups[q.g] || []).push(q);
+    const cand = rshuf(r, Object.values(groups)).map((g) => { const un = g.filter((q) => !seen.has(q.id)), from = un.length ? un : g; return { q: from[Math.floor(r() * from.length)], fresh: un.length > 0 }; });
+    cand.sort((a, b) => (b.fresh ? 1 : 0) - (a.fresh ? 1 : 0));
+    const nb = Math.min(n - ng, cand.length); if (gens.length) ng = n - nb;
+    const items = [];
+    let order = []; while (order.length < ng) order = order.concat(rshuf(r, gens.map((_, i) => i)));
+    for (let i = 0; i < ng; i++) { const g = gens[order[i]](r); items.push({ q: g.q, o: g.o, a: g.a, e: g.e, t: g.t, gen: 1 }); }
+    for (const { q, fresh } of cand.slice(0, nb)) {
+      const ord = q.k ? q.o.map((_, i) => i) : rshuf(r, q.o.map((_, i) => i));
+      items.push({ q: q.q, o: ord.map((i) => q.o[i]), a: ord.indexOf(q.a), e: q.e, t: scopeTitle(q.s), b: q.id, fresh });
+    }
+    if (!items.length) return null;
+    return { d, c, items: rshuf(r, items), ans: items.map(() => -1), t0: null };
+  }
+  function ratingCalc() {
+    const cfg = dcfg(), out = { R: 1000, peak: 1000, hist: [], streak: 0, best: 0, done: 0, missed: 0, perfect: 0, comeback: false, today: { due: 0, done: 0 } };
+    if (!cfg || !Object.keys(cfg.subs || {}).length) return out;
+    const subs = Object.entries(cfg.subs), today = now(); let R = 1000, run = 0, lastMiss = false;
+    for (let d = subs.map((x) => x[1]).sort()[0]; d <= today; d = addDays(d, 1)) {
+      let delta = 0, all = true, any = false;
+      for (const [c, from] of subs) {
+        if (d < from) continue; any = true; const res = S.daily[dkey(d, c)];
+        if (res && !res.late) { delta += gainOf(res); out.done++; if (res.score === res.n) out.perfect++; if (d === today) out.today.done++; }
+        else { all = false; if (d < today) { delta -= PEN; out.missed++; } }
+        if (d === today) out.today.due++;
+      }
+      if (!any) continue;
+      R = Math.max(0, R + delta); out.peak = Math.max(out.peak, R); out.hist.push({ d, R, delta });
+      if (all) { if (lastMiss) out.comeback = true; run++; out.best = Math.max(out.best, run); lastMiss = false; }
+      else if (d < today) { run = 0; lastMiss = true; }
+    }
+    out.R = R; out.streak = run; return out;
+  }
+  const TIERS = [[0, "Iron", "⬛"], [900, "Bronze", "🥉"], [1100, "Silver", "🥈"], [1300, "Gold", "🥇"], [1500, "Platinum", "💠"], [1700, "Diamond", "💎"]];
+  function tierOf(R) { let i = 0; TIERS.forEach((t, j) => { if (R >= t[0]) i = j; }); return { name: TIERS[i][1], icon: TIERS[i][2], from: TIERS[i][0], next: TIERS[i + 1] || null }; }
+  function xpCalc() {
+    let xp = 0;
+    for (const k in S.daily) xp += 50 + 5 * S.daily[k].score;
+    for (const a of S.quiz) xp += 2 * a.score;
+    xp += 10 * Object.keys(S.done).length + 3 * Object.keys(S.mat).length + 25 * Object.keys(S.sec).length + 15 * Object.keys(S.steps).length;
+    for (const k in S.cards) xp += 2 * (S.cards[k].n || 1);
+    for (const k in S.sess) xp += S.sess[k].m || 0;
+    return xp;
+  }
+  function levelOf(xp) { let L = 1, need = 100, acc = 0; while (xp >= acc + need) { acc += need; L++; need = 100 + (L - 1) * 50; } return { L, into: xp - acc, need }; }
+  const STEPS = window.STEPS || null;
+  const STEP_N = STEPS ? STEPS.lessons.reduce((n, l) => n + l.types.length, 0) : 0;
+  function badgeCtx() {
+    const rt = ratingCalc(), xp = xpCalc(), dl = Object.values(S.daily);
+    const hour = (r) => new Date(r.at || 0).getHours();
+    return { rt, xp, lv: levelOf(xp).L, dl, quizRight: S.quiz.reduce((n, a) => n + a.score, 0), quizPerfect: S.quiz.some((a) => a.n >= 20 && a.score === a.n),
+      reviews: Object.values(S.cards).reduce((n, c) => n + (c.n || 1), 0), learned: Object.values(S.cards).filter((c) => c.b >= 4).length,
+      hours: Object.values(S.sess).reduce((n, s) => n + (s.m || 0), 0) / 60, steps: Object.keys(S.steps).length, secs: Object.keys(S.sec).length, tasks: Object.keys(S.done).length,
+      early: dl.some((r) => r.at && hour(r) < 8), night: dl.some((r) => r.at && hour(r) >= 22), speed: dl.some((r) => r.n >= 10 && r.secs && r.secs <= 480 && r.score / r.n >= 0.8) };
+  }
+  const BADGES = [
+    ["first", "🎯", "First paper", "Finish your first daily paper", (x) => [x.rt.done, 1]],
+    ["fire3", "🔥", "On fire", "3-day streak of daily papers", (x) => [x.rt.best, 3]],
+    ["fire7", "📅", "Week warrior", "7-day streak", (x) => [x.rt.best, 7]],
+    ["fire30", "🏆", "Unstoppable", "30-day streak", (x) => [x.rt.best, 30]],
+    ["perfect", "💯", "Perfectionist", "Score 100% on a daily paper", (x) => [x.rt.perfect, 1]],
+    ["sharp", "🎖️", "Sharpshooter", "10 perfect daily papers", (x) => [x.rt.perfect, 10]],
+    ["grind", "📚", "Daily grinder", "Finish 25 daily papers", (x) => [x.rt.done, 25]],
+    ["century", "🧠", "Century", "Finish 100 daily papers", (x) => [x.rt.done, 100]],
+    ["comeback", "💪", "Comeback", "Finish every paper the day after missing one", (x) => [x.rt.comeback ? 1 : 0, 1]],
+    ["speed", "⚡", "Speed runner", "80%+ on a 10+ question daily paper in under 8 minutes", (x) => [x.speed ? 1 : 0, 1]],
+    ["early", "🌅", "Early bird", "Finish a daily paper before 8 am", (x) => [x.early ? 1 : 0, 1]],
+    ["night", "🦉", "Night owl", "Finish a daily paper after 10 pm", (x) => [x.night ? 1 : 0, 1]],
+    ["silver", "🥈", "Silver league", "Reach a rating of 1100", (x) => [x.rt.peak, 1100]],
+    ["gold", "🥇", "Gold league", "Reach a rating of 1300", (x) => [x.rt.peak, 1300]],
+    ["plat", "💠", "Platinum league", "Reach a rating of 1500", (x) => [x.rt.peak, 1500]],
+    ["diamond", "💎", "Diamond league", "Reach a rating of 1700", (x) => [x.rt.peak, 1700]],
+    ["crusher", "✍️", "Question crusher", "250 correct quiz answers", (x) => [x.quizRight, 250]],
+    ["flawless", "⭐", "Flawless", "100% in a quiz of 20+ questions", (x) => [x.quizPerfect ? 1 : 0, 1]],
+    ["shark", "🃏", "Card shark", "200 flashcard reviews", (x) => [x.reviews, 200]],
+    ["palace", "🗂️", "Memory palace", "150 flashcards learned", (x) => [x.learned, 150]],
+    ["focus", "⏱️", "Deep focus", "10 hours on the study timer", (x) => [Math.floor(x.hours), 10]],
+    ["zen", "🧘", "Zen master", "50 hours on the study timer", (x) => [Math.floor(x.hours), 50]],
+    ["steps", "🪜", "Step by step", "Complete 10 do-along steps", (x) => [x.steps, 10]],
+    ["method", "🎓", "Method master", `Complete all ${STEP_N} do-along steps`, (x) => [x.steps, STEP_N || 1]],
+    ["solver", "🧩", "Section solver", "Complete 5 Learn sections", (x) => [x.secs, 5]],
+    ["closer", "✅", "Closer", "Close 100 study tasks", (x) => [x.tasks, 100]],
+    ["lvl5", "🚀", "Level 5", "Reach level 5", (x) => [x.lv, 5]],
+    ["lvl10", "🌟", "Level 10", "Reach level 10", (x) => [x.lv, 10]],
+  ];
+  function earned(ctx) { return BADGES.filter((b) => { const [c, g] = b[4](ctx); return c >= g; }).map((b) => b[0]); }
+  function checkBadges(msg) {                        // msg: a message to show together with any newly unlocked badges
+    const got = earned(badgeCtx());
+    if (!Array.isArray(S.ui.badges)) { S.ui.badges = got; save(); if (msg) notice(msg, "ok"); return; }   // first run: no flood of old badges
+    const fresh = got.filter((id) => !S.ui.badges.includes(id));
+    if (fresh.length) { S.ui.badges = S.ui.badges.concat(fresh); save(); }
+    const html = [msg, ...fresh.map((id) => { const b = BADGES.find((x) => x[0] === id); return `${b[1]} <b>Badge unlocked: ${b[2]}</b> – ${esc(b[3])}`; })].filter(Boolean).join("<br>");
+    if (html) notice(html, "ok");
+  }
+  function rankChip() {
+    const el = $("#rank-chip"); if (!el) return;
+    const cfg = dcfg(); if (!cfg) { el.hidden = false; el.textContent = "⚔ Daily"; el.title = "Start the daily challenge"; el.classList.remove("due"); return; }
+    const rt = ratingCalc(), t = tierOf(rt.R), left = rt.today.due - rt.today.done;
+    el.hidden = false; el.textContent = `${t.icon} ${rt.R}${rt.streak ? ` · 🔥${rt.streak}` : ""}${left > 0 ? ` · ${left} due` : " · ✓"}`;
+    el.title = `${t.name} · rating ${rt.R} · ${left > 0 ? `${left} daily paper${left > 1 ? "s" : ""} left today (−${PEN} each if missed)` : "all daily papers done today"}`;
+    el.classList.toggle("due", left > 0);
+  }
+
+  let drun = null, dshow = null;                   // drun = key of the paper on screen; dshow = key whose review is shown
+  function startDaily(c) {
+    const d = now(), k = dkey(d, c);
+    if (S.daily[k]) { dshow = k; drun = null; daily(); return; }
+    let p = S.dpaper[k];
+    if (!p) { p = makePaper(c, d, (dcfg() || {}).n || 10); if (!p) { alert("No questions available for this subject yet."); return; } }
+    if (!p.t0) p.t0 = Date.now();
+    setK("dpaper", k, p); save(); drun = k; dshow = null; daily(); setTimeout(() => { const el = $("#d-run"); if (el) el.scrollIntoView({ block: "start" }); }, 30);
+  }
+  function submitDaily() {
+    const p = S.dpaper[drun]; if (!p) return;
+    const un = p.ans.filter((x) => x < 0).length;
+    if (un && !confirm(`${un} question${un > 1 ? "s are" : " is"} unanswered and will be marked wrong. Submit anyway?`)) return;
+    const score = p.items.filter((it, i) => p.ans[i] === it.a).length, at = Date.now();
+    const res = { score, n: p.items.length, secs: Math.round((at - (p.t0 || at)) / 1000), at };
+    if (p.d !== now()) res.late = true;              // finished after midnight: saved, but it does not count for the rating
+    const before = ratingCalc().R;
+    setK("daily", drun, res); save();
+    const after = ratingCalc().R;
+    dshow = drun; drun = null; daily(); rankChip(); window.scrollTo(0, 0);
+    checkBadges(res.late ? "Saved – but this paper's day had already ended, so it does not change your rating." : `Paper submitted: ${score}/${res.n}. Rating ${before} → <b>${after}</b> (+${after - before}).`);
+  }
+  function dItem(it, i, ans, review) {
+    const right = ans === it.a;
+    return `<div class="qq ${review ? (right ? "r" : "w") : ""}"><div class="qh"><span class="qn">${i + 1}</span><span>${it.q}</span>${review ? `<span class="qmark">${right ? "✓" : "✗"}</span>` : ""}</div>
+      <div class="opts">${it.o.map((o, oi) => { const cls = review ? (oi === it.a ? "good" : oi === ans ? "bad" : "") : "";
+        return `<label class="opt ${cls}"><input type="radio" name="d${i}" value="${oi}" ${ans === oi ? "checked" : ""} ${review ? "disabled" : ""}><span>${o}</span>${review && oi === it.a ? "<em>correct</em>" : review && oi === ans ? "<em>your answer</em>" : ""}</label>`; }).join("")}</div>
+      ${review ? `<div class="expl">${ans < 0 ? "<b>Not answered.</b> " : ""}<b>Why:</b> ${it.e || "–"}<span class="dim small"> · ${esc(it.t || "")}${it.gen ? " · new question" : it.fresh ? " · first time seen" : ""}</span></div>` : ""}</div>`;
+  }
+  function sparkline(hist) {
+    const h = hist.slice(-30); if (h.length < 2) return "";
+    const lo = Math.min(...h.map((x) => x.R)) - 20, hi = Math.max(...h.map((x) => x.R)) + 20, W = 300, H = 60;
+    const pts = h.map((x, i) => `${(i / (h.length - 1) * W).toFixed(1)},${(H - (x.R - lo) / (hi - lo) * H).toFixed(1)}`).join(" ");
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Rating over the last ${h.length} days"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+  }
+  function daily() {
+    const el = $("#daily"); if (!el) return;
+    const cfg = dcfg();
+    const defaults = DSUBS.filter((c) => { const s = D.subjects.find((x) => x.code === c); return s && ((s.exam && s.exam >= now()) || S.grades[c] === "AB"); });
+    const subName = (c) => esc((D.subjects.find((s) => s.code === c) || {}).name || "");
+    const setupForm = (cur) => `<div class="dset">${DSUBS.map((c) => `<label class="chk"><input type="checkbox" value="${c}" ${(cur ? c in cur.subs : defaults.includes(c)) ? "checked" : ""}> <b>${c}</b> ${subName(c)} <span class="dim small">${GEN[c] ? "new numeric questions + bank" : "question bank"}</span></label>`).join("")}</div>
+      <label class="small">Questions per paper <select id="d-n">${[10, 15, 20].map((n) => `<option ${((cur && cur.n) || 10) === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>`;
+    if (!cfg) {
+      el.innerHTML = `<div class="card"><div class="card-h"><h2>Start the daily challenge</h2></div>
+        <p>Every day you get a <b>new paper for each subject you choose</b>. Finish it the same day to <b>gain rating</b> (+10 to +30 depending on your score). Each paper you miss costs <b>−${PEN}</b>. Keep a streak going, climb the leagues (🥉 Bronze → 💎 Diamond), earn XP, level up and unlock badges.</p>
+        <p class="small dim">Numeric questions are generated from new numbers every day; concept questions come from the question bank, ones you have never seen first.</p>
+        ${setupForm(null)}<div class="lfoot"><button class="btn primary" id="d-start">Start the challenge</button></div></div>`;
+      $("#d-start").onclick = () => {
+        const subs = {}; el.querySelectorAll(".dset input:checked").forEach((i) => { subs[i.value] = now(); });
+        if (!Object.keys(subs).length) { alert("Choose at least one subject."); return; }
+        setK("dcfg", "cfg", { subs, n: +$("#d-n").value }); save(); daily(); rankChip();
+      };
+      return;
+    }
+    const rt = ratingCalc(), t = tierOf(rt.R), xp = xpCalc(), lv = levelOf(xp), today = now();
+    const toNext = t.next ? Math.round(100 * (rt.R - t.from) / (t.next[0] - t.from)) : 100;
+    const subs = Object.keys(cfg.subs).sort();
+    const cards = subs.map((c) => {
+      const k = dkey(today, c), res = S.daily[k], p = S.dpaper[k], ans = p ? p.ans.filter((x) => x >= 0).length : 0;
+      return `<div class="dcard ${res ? "done" : ""}"><div><b>${c}</b> <span class="dim small">${subName(c)}</span></div>
+        ${res ? `<div class="dscore">${res.score}/${res.n}${res.late ? " <span class='lbl'>late</span>" : ` <span class="small">+${gainOf(res)}</span>`}</div><button class="btn sm" data-dstart="${c}">Review</button>`
+          : `<div class="small dim">${p ? `${ans}/${p.items.length} answered` : `${cfg.n || 10} new questions`}</div><button class="btn primary sm" data-dstart="${c}">${p ? "Resume" : "Start"}</button>`}</div>`;
+    }).join("");
+    const ctx = badgeCtx();
+    const badges = BADGES.map((b) => { const [cur, goal] = b[4](ctx), ok = cur >= goal;
+      return `<div class="badge ${ok ? "on" : ""}" title="${esc(b[3])}"><span class="bi">${b[1]}</span><b>${esc(b[2])}</b><span class="small dim">${esc(b[3])}</span>${ok ? "" : `<span class="pbar"><i style="width:${Math.min(100, 100 * cur / goal)}%"></i></span>`}</div>`; }).join("");
+    const left = rt.today.due - rt.today.done;
+    el.innerHTML = `<div class="rank card"><div class="rk-main"><span class="rk-icon">${t.icon}</span><div><div class="rk-tier">${t.name} league</div><div class="rk-r mono">${rt.R}</div>
+        <div class="small dim">${t.next ? `${t.next[0] - rt.R} to ${t.next[2]} ${t.next[1]}` : "top league"} · peak ${rt.peak}</div><span class="pbar"><i style="width:${toNext}%"></i></span></div></div>
+      <div class="rk-stats"><div><b>🔥 ${rt.streak}</b><span>day streak</span></div><div><b>${rt.best}</b><span>best streak</span></div><div><b>Lv ${lv.L}</b><span>${lv.into}/${lv.need} XP</span></div><div><b>${rt.done}</b><span>papers done</span></div><div><b>${rt.missed}</b><span>missed</span></div></div>
+      <div class="rk-spark">${sparkline(rt.hist)}</div></div>
+      <div class="card"><div class="card-h"><h2>Today's papers</h2><span class="small ${left > 0 ? "warn" : "dim"}">${left > 0 ? `${left} left – finish before midnight or lose ${PEN} rating each` : "all done today ✓ – come back tomorrow for new papers"}</span></div>
+        <div class="dgrid">${cards}</div></div>
+      <div id="d-run"></div>
+      <div class="card"><div class="card-h"><h2>Badges</h2><span class="small dim">${earned(ctx).length}/${BADGES.length} unlocked · ${xp} XP</span></div><div class="badges">${badges}</div></div>
+      <details class="card dsettings"><summary><b>Challenge settings</b> <span class="small dim">subjects and paper length</span></summary>
+        <p class="small dim">A subject you add starts counting today. Removing a subject stops its penalties (its finished papers still give XP).</p>${setupForm(cfg)}
+        <div class="lfoot"><button class="btn" id="d-save">Save settings</button></div></details>`;
+    $("#d-save").onclick = () => {
+      const subs = {}; el.querySelectorAll(".dset input:checked").forEach((i) => { subs[i.value] = cfg.subs[i.value] || now(); });
+      if (!Object.keys(subs).length) { alert("Keep at least one subject."); return; }
+      setK("dcfg", "cfg", { subs, n: +$("#d-n").value }); save(); daily(); rankChip(); notice("Challenge settings saved.", "ok");
+    };
+    const box = $("#d-run");
+    if (drun && S.dpaper[drun] && !S.daily[drun]) {
+      const p = S.dpaper[drun];
+      box.innerHTML = `<div class="card"><div class="card-h"><h2>Daily paper · ${esc(p.c)} · ${fmt(p.d)}</h2><span class="small dim">${p.items.length} questions${p.c === "DA1013" ? ` · <a href="${href("materials/S2-P2/DA1013 - Continuous Probability Distributions/09 Exam Practice/DA1013 Standard Normal Table.pdf")}" target="_blank" rel="noopener">open the z-table</a>` : ""}</span></div>
+        <form id="dform">${p.items.map((it, i) => dItem(it, i, p.ans[i], false)).join("")}
+        <div class="qbar"><div class="qprog"><i id="d-fill"></i></div><span class="small" id="d-left"></span><button class="btn primary" type="submit">Submit paper</button><button class="btn" type="button" id="d-close">Close (keeps answers)</button></div></form></div>`;
+      const upd = () => { const a = p.ans.filter((x) => x >= 0).length; $("#d-left").textContent = `${a}/${p.items.length} answered · saved`; $("#d-fill").style.width = (100 * a / p.items.length) + "%"; };
+      $("#dform").addEventListener("change", (e) => { const i = +e.target.name.slice(1); p.ans[i] = +e.target.value; setK("dpaper", drun, p); save(); upd(); }); upd();
+      $("#dform").onsubmit = (e) => { e.preventDefault(); submitDaily(); };
+      $("#d-close").onclick = () => { drun = null; daily(); };
+    } else if (dshow && S.daily[dshow] && S.dpaper[dshow]) {
+      const p = S.dpaper[dshow], res = S.daily[dshow];
+      box.innerHTML = `<div class="card"><div class="card-h"><h2>Review · ${esc(p.c)} · ${fmt(p.d)}</h2><span class="small dim">${res.score}/${res.n} · time ${dur(res.secs)}</span></div>
+        ${p.items.map((it, i) => dItem(it, i, p.ans[i], true)).join("")}<div class="lfoot"><button class="btn" id="d-hide">Close review</button></div></div>`;
+      $("#d-hide").onclick = () => { dshow = null; daily(); };
+    } else box.innerHTML = "";
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-dstart]"); if (b) startDaily(b.dataset.dstart); });
+  function pruneDaily() {                            // keep papers for 21 days (results are kept for ever)
+    const cut = addDays(now(), -21); let ch = false;
+    for (const k in S.dpaper) if (k.slice(0, 10) < cut) { setK("dpaper", k, null); ch = true; }
+    if (ch) save();
+  }
+  function dailyReminder() {                         // evening nudge (once a day) while the app is open
+    const cfg = dcfg(); if (!cfg) return;
+    const h = new Date().getHours(); if (h < 19 || S.ui.dremind === now()) return;
+    const rt = ratingCalc(), left = rt.today.due - rt.today.done; if (left <= 0) return;
+    S.ui.dremind = now(); save();
+    const msg = `${left} daily paper${left > 1 ? "s" : ""} still to do today – each one missed costs ${PEN} rating.`;
+    notice(`⚔ ${msg} <a href="#daily">Open daily papers →</a>`, "warn");
+    try { if (window.Notification && Notification.permission === "granted" && document.visibilityState !== "visible") new Notification("ADA daily papers", { body: msg, icon: "icon-192.png" }); } catch (e) {}
+  }
+  setInterval(() => { rankChip(); dailyReminder(); }, 60000);
+
+  // ---------- step-by-step do-along (DA1013 guide, interactive) ----------
+  const normA = (s) => String(s).replace(/<[^>]+>/g, "").replace(/[−–]/g, "-").replace(/\^2/g, "²").replace(/\^3/g, "³").replace(/lambda/gi, "λ").replace(/sqrt/gi, "√").replace(/\s+/g, "").toLowerCase();
+  const nums = (s) => (normA(s).replace(/,(?=\d{3}\b)/g, "").match(/-?\d*\.?\d+(?:\/\d+)?/g) || []).map((x) => x.includes("/") ? +x.split("/")[0] / +x.split("/")[1] : +x);
+  const close = (a, b) => Math.abs(a - b) <= Math.max(0.0006, Math.abs(a) * 0.002);
+  function checkBlank(user, ans) {
+    if (!String(user).trim()) return "empty";
+    const alts = String(ans).split("=").map((x) => x.trim()).filter(Boolean).concat([ans]);
+    const hasNum = /\d/.test(String(ans).replace(/<[^>]+>/g, ""));
+    for (const a of alts) {
+      if (normA(a) === normA(user)) return "ok";
+      const na = nums(a), nu = nums(user);
+      if (na.length && na.length === nu.length && na.every((v, i) => close(v, nu[i]))) return "ok";
+    }
+    return hasNum ? "bad" : "self";                  // words / algebra: show the answer and let the student judge
+  }
+  function stepsView() {
+    const el = $("#steps"); if (!el) return;
+    if (!STEPS) { el.innerHTML = `<p class="dim">No step-by-step guide loaded.</p>`; return; }
+    const done = Object.keys(S.steps).length, open = S.ui.stepOpen || [];
+    let n = 0;
+    el.innerHTML = `<div class="card"><div class="card-h"><h2>${esc(STEPS.subject)} · every calculation, step by step</h2><span class="small dim">${done}/${STEP_N} done</span></div>
+      <p class="small">For each type: read <b>Spot it</b>, <b>Rule</b> and <b>Why</b>, follow the worked example, then fill the blanks in <b>Your turn</b> and press <b>Check</b>. Numbers are checked automatically (z to 2 d.p., probabilities to 4 d.p.); worded or algebra answers are shown for you to compare.
+      <a href="${href("materials/S2-P2/DA1013 - Continuous Probability Distributions/09 Exam Practice/DA1013 Standard Normal Table.pdf")}" target="_blank" rel="noopener">Open the z-table</a></p>
+      <span class="pbar"><i style="width:${STEP_N ? 100 * done / STEP_N : 0}%"></i></span></div>` +
+      STEPS.lessons.map((l) => `<details class="card st-les" data-stkeep="st:${esc(l.title)}" ${open.includes("st:" + l.title) ? "open" : ""}><summary><b>${esc(l.title)}</b> <span class="small dim">${l.types.filter((t) => S.steps[t.id]).length}/${l.types.length}</span></summary>` +
+        l.types.map((t) => { n++;
+          const blanks = (steps, live) => `<ol class="st">${steps.map((s) => `<li>${s.split(/(\[\[.*?\]\])/).map((part) => part.startsWith("[[") ? (live ? `<input class="bl" data-ans="${esc(part.slice(2, -2))}" size="${Math.max(4, Math.min(22, part.length - 2))}" aria-label="blank">` : `<b class="fill">${part.slice(2, -2)}</b>`) : part).join("")}</li>`).join("")}</ol>`;
+          return `<div class="st-type ${S.steps[t.id] ? "done" : ""}" data-st="${t.id}"><h3>${n}. ${t.title} ${S.steps[t.id] ? '<span class="lbl ok">done ✓</span>' : ""}</h3>
+            <div class="small"><b>Spot it:</b> ${t.when}</div><div class="small"><b>Rule:</b> ${t.rule}</div><div class="small why"><b>Why:</b> ${t.why}</div>
+            <div class="st-ex"><div class="st-box"><div class="lab">Worked example</div><div class="q">${t.worked.q}</div>${blanks(t.worked.steps, false)}</div>
+            <div class="st-box"><div class="lab">Your turn</div><div class="q">${t.turn.q}</div>${blanks(t.turn.steps, true)}
+            <div class="lfoot"><button class="btn primary sm" data-stcheck="${t.id}">Check</button><button class="btn sm" data-stshow="${t.id}">Show answers</button><span class="small st-msg"></span></div></div></div></div>`; }).join("") + `</details>`).join("");
+  }
+  document.addEventListener("click", (e) => {
+    const ck = e.target.closest("[data-stcheck]"), sh = e.target.closest("[data-stshow]");
+    if (!ck && !sh) return;
+    const box = e.target.closest(".st-type"), id = box.dataset.st, inputs = [...box.querySelectorAll("input.bl")], msg = box.querySelector(".st-msg");
+    if (sh) { inputs.forEach((i) => { i.classList.remove("ok", "bad"); i.classList.add("shown"); i.value = i.dataset.ans.replace(/<[^>]+>/g, ""); }); msg.textContent = "Answers shown – try again tomorrow without looking to mark it done."; return; }
+    let good = 0, bad = 0, self = 0;
+    for (const i of inputs) { const r = checkBlank(i.value, i.dataset.ans); i.classList.remove("ok", "bad", "self", "shown");
+      if (r === "ok") { i.classList.add("ok"); good++; } else if (r === "self") { i.classList.add("self"); i.title = "Compare: " + i.dataset.ans.replace(/<[^>]+>/g, ""); self++; } else { i.classList.add("bad"); bad++; } }
+    if (!bad && !inputs.some((i) => i.classList.contains("shown"))) {
+      msg.innerHTML = `All correct${self ? ` (${self} worded answer${self > 1 ? "s" : ""} – hover to compare)` : ""} ✓`;
+      if (!S.steps[id]) { setK("steps", id, now()); save(); box.classList.add("done"); checkBadges("Step type completed – +15 XP."); rankChip(); }
+    } else msg.textContent = `${good} right · ${bad} to fix${self ? ` · ${self} to compare yourself` : ""}`;
+  });
+  document.addEventListener("toggle", (e) => {
+    const d = e.target; if (!d.matches || !d.matches("details.st-les")) return;
+    const k = d.dataset.stkeep, o = new Set(S.ui.stepOpen || []); if (d.open) o.add(k); else o.delete(k); S.ui.stepOpen = [...o]; save();
+  }, true);
+
   // ---------- shell ----------
   function navCount() { const T = totals(); $("#nav-open").textContent = T.tasks - T.done; }
-  const VIEWS = { overview, milestones, subjects, timetable, guide, materials, learn, quiz, cards, handbook };
+  const VIEWS = { overview, milestones, subjects, timetable, guide, materials, learn, quiz, cards, daily, steps: stepsView, handbook };
   function route() {
     const v = (location.hash || "#overview").slice(1); const name = v in VIEWS ? v : "overview";
     for (const k in VIEWS) $("#v-" + k).hidden = k !== name;
     document.querySelectorAll(".tabs a").forEach((a) => { if (a.dataset.v === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     VIEWS[name]();
+    rankChip(); checkBadges();
     const cur = document.querySelector('.tabs a[aria-current="page"]'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "center" });
     if (name === "timetable") { const f = [...document.querySelectorAll(".day")].find((d) => d.id.slice(2) >= TODAY); if (f) f.scrollIntoView({ block: "center" }); }
   }
@@ -717,7 +1009,7 @@
     if (a.run && a.quiz.some((q) => q.from && q.from === a.run.t0)) a.run = null;   // finished on another device
     return a;
   }
-  const syncPart = (x) => ({ v: 3, grades: x.grades, done: x.done, mat: x.mat, sec: x.sec, cards: x.cards, sess: x.sess, ts: x.ts, quiz: x.quiz, run: x.run, runU: x.runU });
+  const syncPart = (x) => ({ v: 3, grades: x.grades, done: x.done, mat: x.mat, sec: x.sec, cards: x.cards, sess: x.sess, daily: x.daily, dpaper: x.dpaper, dcfg: x.dcfg, steps: x.steps, ts: x.ts, quiz: x.quiz, run: x.run, runU: x.runU });
   window.ADA_MERGE = mergeInto;   // exposed for testing
 
   // ---------- cross-device sync through a PRIVATE GitHub repository ----------
@@ -857,7 +1149,7 @@
   // works offline and installs as an app when served over https (e.g. GitHub Pages)
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-  applyTheme(); navCount(); route(); showSaved(); syncBadge(); timerChip(); syncNow("open");
+  pruneDaily(); applyTheme(); navCount(); route(); showSaved(); syncBadge(); timerChip(); dailyReminder(); syncNow("open");
   if (S.run && answered(S.run)) notice(`You have an unfinished quiz (${answered(S.run)}/${S.run.items.length} answered). <a href="#quiz">Resume it in the Quiz tab →</a>`);
   try { localStorage.setItem(KEY + "-probe", "1"); localStorage.removeItem(KEY + "-probe"); } catch (e) { saveOk = false; showSaved(); }
 })();
