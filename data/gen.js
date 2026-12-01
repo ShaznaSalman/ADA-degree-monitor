@@ -29,7 +29,7 @@
     for (const w of wrongs) { const s = String(w); if (!o.includes(s) && o.length < 4) o.push(s); }
     const n0 = parseFloat(String(ans).replace("−", "-").replace(/^[a-z ]+/i, ""));
     for (let k = 1; o.length < 4 && k < 12; k++) {             // pad with near-miss values if two mistakes gave the same number
-      const dec = (String(ans).split(".")[1] || "").replace(/\D.*$/, "").length, step = Math.max(Math.abs(n0) * 0.06, 13 * 10 ** -dec);
+      const dec = (String(ans).split(".")[1] || "").replace(/\D.*$/, "").length, step = dec === 0 ? Math.max(1, Math.round(Math.abs(n0) * 0.06)) : Math.max(Math.abs(n0) * 0.06, 13 * 10 ** -dec);
       const s = isNaN(n0) ? `${ans} – not always` : (n0 + step * Math.ceil(k / 2) * (k % 2 ? 1 : -1)).toFixed(dec);
       if (!o.includes(s)) o.push(s);
     }
@@ -286,6 +286,196 @@
         `DCG = ${f4(dcg(rel))}; ideal order ${ideal.join(", ")} gives IDCG = ${f4(dcg(ideal))}. NDCG = ${f4(dcg(rel))}/${f4(dcg(ideal))} = ${f4(v)}.`, "NDCG"); },
   ];
 
-  window.ADA_GEN = { DA1011: { share: 0.6, list: D11 }, DA1013: { share: 0.6, list: D13 }, DA1014: { share: 0.4, list: D14 } };
+  // ======================= DA1002 · Counting and probability =======================
+  const P_ = (n, r) => fact(n) / fact(n - r);
+  const big = (x) => Math.round(x).toLocaleString("en-US");
+  const WORDS = ["BANANA", "LETTER", "STATISTICS", "COMMITTEE", "PEPPER", "SUCCESS", "BALLOON", "ASSESS", "MATHEMATICS", "PROBABILITY", "COLOMBO", "ACCOUNTANT", "REFERENCE", "TATTOO"];
+  const D02 = [
+    function arrange(r) {
+      const w = pick(r, WORDS), cnt = {}; for (const ch of w) cnt[ch] = (cnt[ch] || 0) + 1;
+      const reps = Object.entries(cnt).filter(([, v]) => v > 1), den = reps.reduce((a, [, v]) => a * fact(v), 1), v = fact(w.length) / den;
+      const maxr = Math.max(...reps.map(([, v]) => v));
+      return mk(r, `In how many different ways can the letters of the word <b>${w}</b> be arranged in a line?`, big(v), [big(fact(w.length)), big(fact(w.length) / fact(maxr)), big(v / 2 > 1 ? v * 2 : v + 1)],
+        `${w.length} letters with repeats ${reps.map(([c, v]) => `${c}×${v}`).join(", ")}: ${w.length}!/(${reps.map(([, v]) => `${v}!`).join(" ")}) = ${big(v)}.`, "Arrangements with repeated letters");
+    },
+    function ring(r) {
+      const n = ri(r, 4, 9), brace = pick(r, [0, 1]); const v = brace ? fact(n - 1) / 2 : fact(n - 1);
+      return mk(r, brace ? `In how many ways can ${n} different beads be arranged on a bracelet (it can be turned over)?` : `In how many ways can ${n} people sit around a round table?`, big(v),
+        [big(fact(n)), big(brace ? fact(n - 1) : fact(n - 1) / 2), big(fact(n) / 2)],
+        brace ? `Ring that can be flipped: (n − 1)!/2 = ${n - 1}!/2 = ${big(v)}.` : `Ring: fix one person, arrange the rest: (n − 1)! = ${n - 1}! = ${big(v)}.`, "Circular arrangements");
+    },
+    function perm(r) {
+      const n = ri(r, 6, 25), k = ri(r, 2, 4), posts = ["president", "vice president", "secretary", "treasurer"].slice(0, k).join(", ");
+      return mk(r, `A club has ${n} members. In how many ways can a ${posts} be chosen (one person per post)?`, big(P_(n, k)), [big(C(n, k)), big(n ** k), big(fact(k) * n)],
+        `Order matters (different posts): ⁿPᵣ = ${n}!/(${n} − ${k})! = ${big(P_(n, k))}.`, "Permutations");
+    },
+    function comb(r) {
+      const n = ri(r, 6, 20), k = ri(r, 2, 5);
+      return mk(r, `A committee of ${k} is chosen from ${n} people. How many different committees are possible?`, big(C(n, k)), [big(P_(n, k)), big(C(n, k - 1)), big(fact(n) / fact(k))],
+        `Order does not matter: ⁿCᵣ = ${n}!/(${k}! ${n - k}!) = ${big(C(n, k))}.`, "Combinations");
+    },
+    function combMix(r) {
+      const M = ri(r, 4, 9), W = ri(r, 4, 9), a = ri(r, 1, 3), b = ri(r, 1, 3); const v = C(M, a) * C(W, b);
+      return mk(r, `From ${M} men and ${W} women, a team of ${a} men and ${b} women is chosen. How many teams are possible?`, big(v), [big(C(M + W, a + b)), big(C(M, a) + C(W, b)), big(P_(M, a) * P_(W, b))],
+        `Two-step choice – multiply: ${M}C${a} × ${W}C${b} = ${C(M, a)} × ${C(W, b)} = ${big(v)}.`, "Combinations · two groups");
+    },
+    function venn(r) {
+      const N = ri(r, 40, 120), a = ri(r, 10, Math.floor(N / 2)), b = ri(r, 10, Math.floor(N / 2)), c = ri(r, 2, Math.min(a, b) - 1); const u = a + b - c;
+      const ask = pick(r, ["or", "neither", "only"]);
+      const v = ask === "or" ? u / N : ask === "neither" ? (N - u) / N : (a - c) / N;
+      return mk(r, `Of ${N} students, ${a} study French, ${b} study German and ${c} study both. A student is chosen at random. Find P(${ask === "or" ? "French or German" : ask === "neither" ? "neither language" : "French only"}).`, f4(v),
+        [f4((a + b) / N), f4(ask === "or" ? (N - u) / N : u / N), f4(c / N)],
+        `n(F ∪ G) = ${a} + ${b} − ${c} = ${u}. ${ask === "or" ? `P = ${u}/${N}` : ask === "neither" ? `Neither = ${N} − ${u} = ${N - u}, P = ${N - u}/${N}` : `French only = ${a} − ${c} = ${a - c}, P = ${a - c}/${N}`} = ${f4(v)}.`, "Sets and Venn diagrams");
+    },
+    function addRule(r) {
+      const pa = ri(r, 20, 60) / 100, pb = ri(r, 20, 60) / 100, pab = ri(r, 5, Math.round(Math.min(pa, pb) * 100) - 2) / 100; const v = pa + pb - pab;
+      return mk(r, `P(A) = ${pa}, P(B) = ${pb} and P(A ∩ B) = ${pab}. Find P(A ∪ B).`, f4(v), [f4(pa + pb), f4(pa * pb), f4(1 - v)], `Addition rule: P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = ${f4(v)}.`, "Addition rule");
+    },
+    function cond(r) {
+      const pb = ri(r, 30, 80) / 100, pab = ri(r, 5, Math.round(pb * 100) - 5) / 100; const v = pab / pb;
+      return mk(r, `P(A ∩ B) = ${pab} and P(B) = ${pb}. Find P(A | B).`, f4(v), [f4(pab * pb), f4(pb / pab > 1 ? pab : pb / pab), f4(pab)], `P(A | B) = P(A ∩ B)/P(B) = ${pab}/${pb} = ${f4(v)}.`, "Conditional probability");
+    },
+    function indep(r) {
+      const pa = ri(r, 10, 80) / 100, pb = ri(r, 10, 80) / 100, ask = pick(r, ["and", "or"]); const v = ask === "and" ? pa * pb : pa + pb - pa * pb;
+      return mk(r, `A and B are independent with P(A) = ${pa} and P(B) = ${pb}. Find P(A ${ask === "and" ? "∩" : "∪"} B).`, f4(v), ask === "and" ? [f4(pa + pb - pa * pb), f4(Math.min(pa, pb)), f4((pa + pb) / 2)] : [f4(pa * pb), f4(Math.min(1, pa + pb)), f4(1 - pa * pb)],
+        ask === "and" ? `Independent: P(A ∩ B) = P(A)P(B) = ${f4(v)}.` : `P(A ∪ B) = P(A) + P(B) − P(A)P(B) = ${f4(v)}.`, "Independence");
+    },
+    function noReplace(r) {
+      const red = ri(r, 3, 8), blue = ri(r, 3, 8), n = red + blue; const v = red / n * (red - 1) / (n - 1);
+      return mk(r, `A bag has ${red} red and ${blue} blue balls. Two are drawn WITHOUT replacement. Find P(both red).`, f4(v), [f4((red / n) ** 2), f4(red / n * red / (n - 1)), f4(C(red, 2) / (n * n))],
+        `Multiplication rule: ${red}/${n} × ${red - 1}/${n - 1} = ${f4(v)}. (Same as ${red}C2/${n}C2.)`, "Multiplication rule · without replacement");
+    },
+    function dice(r) {
+      const s = ri(r, 3, 11); let k = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b === s) k++;
+      return mk(r, `Two fair dice are thrown. Find P(the total is ${s}).`, f4(k / 36), [f4(1 / 11), f4((k + 1) / 36), f4(k / 12)], `${k} of the 36 equally likely outcomes give ${s}: P = ${k}/36 = ${f4(k / 36)}.`, "Classical probability");
+    },
+    function bayes(r) {
+      const sh = pick(r, [[50, 30, 20], [40, 35, 25], [60, 25, 15], [45, 30, 25]]), dr = [ri(r, 1, 4), ri(r, 2, 5), ri(r, 3, 7)]; const parts = sh.map((s, i) => s / 100 * dr[i] / 100), tot = parts.reduce((a, b) => a + b, 0);
+      const j = ri(r, 0, 2), M = ["A", "B", "C"], v = parts[j] / tot;
+      return mk(r, `Machines A, B, C make ${sh.join("%, ")}% of the items with defect rates ${dr.join("%, ")}%. An item is defective. Find P(it came from machine ${M[j]}).`, f4(v), [f4(parts[j]), f4(dr[j] / 100), f4(sh[j] / 100)],
+        `P(D) = ${parts.map((p) => f4(p)).join(" + ")} = ${f4(tot)}. Bayes: P(${M[j]} | D) = ${f4(parts[j])}/${f4(tot)} = ${f4(v)}.`, "Total probability and Bayes");
+    },
+    function disease(r) {
+      const prev = pick(r, [0.5, 1, 2, 5, 10]) / 100, sens = pick(r, [90, 95, 98, 99]) / 100, fp = pick(r, [2, 5, 8, 10]) / 100;
+      const pp = sens * prev + fp * (1 - prev), v = sens * prev / pp;
+      return mk(r, `A disease affects ${num(prev * 100)}% of people. A test detects ${num(sens * 100)}% of cases and gives ${num(fp * 100)}% false positives. A person tests positive. Find P(they have the disease).`, f4(v), [f4(sens), f4(pp), f4(1 - fp)],
+        `P(+) = ${sens}×${prev} + ${fp}×${num(1 - prev)} = ${f4(pp)}. P(D | +) = ${f4(sens * prev)}/${f4(pp)} = ${f4(v)} – low because the disease is rare.`, "Bayes · medical test");
+    },
+  ];
+
+  // ======================= DA1005 · Excel functions =======================
+  const xl = (f) => `<code>${f}</code>`;
+  const xnum = (x) => { if (Math.abs(x) < 1e-12) return "0"; const s = (+x.toFixed(10)).toString(); return s.replace(/^-/, "−"); };
+  const rUp = (x, d) => { const f = 10 ** d, v = Math.abs(x) * f; return Math.sign(x) * Math.ceil(v - 1e-9) / f; };
+  const rDn = (x, d) => { const f = 10 ** d, v = Math.abs(x) * f; return Math.sign(x) * Math.floor(v + 1e-9) / f; };
+  const rNr = (x, d) => { const f = 10 ** d, v = Math.abs(x) * f; return Math.sign(x) * Math.floor(v + 0.5 + 1e-9) / f; };
+  const TXT = ["Statistics", "Analytics", "Colombo", "Database", "Spreadsheet", "University", "Probability", "Microsoft Excel"];
+  const NAMES = ["kate garden", "nimal perera", "data analytics", "sri lanka", "applied data"];
+  const findCS = (s, t, st = 1) => { const i = t.indexOf(s, st - 1); return i < 0 ? "#VALUE!" : String(i + 1); };
+  const findCI = (s, t, st = 1) => { const i = t.toLowerCase().indexOf(s.toLowerCase(), st - 1); return i < 0 ? "#VALUE!" : String(i + 1); };
+  const ymd = (d) => `${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${String(d.getUTCDate()).padStart(2, "0")}`;
+  const UTC = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
+  const D05 = [
+    function textFn(r) {
+      const w = pick(r, TXT), L = w.length, kind = pick(r, ["LEFT", "RIGHT", "MID", "LEN"]);
+      if (kind === "LEN") return mk(r, `What does ${xl(`=LEN("${w}")`)} return?`, String(L), [String(L - 1), String(L + 1), String(w.replace(/ /g, "").length === L ? L - 2 : w.replace(/ /g, "").length)], `LEN counts every character${w.includes(" ") ? " – including the space" : ""}: ${L}.`, "Text · LEN");
+      if (kind === "MID") { const s = ri(r, 2, L - 3), n = ri(r, 2, Math.min(4, L - s)); const v = w.substr(s - 1, n);
+        return mk(r, `What does ${xl(`=MID("${w}",${s},${n})`)} return?`, v, [w.substr(s, n), w.substr(s - 2, n), w.substr(s - 1, n + 1)], `MID starts AT character ${s} and takes ${n}: "${v}".`, "Text · MID"); }
+      const n = ri(r, 2, 5), v = kind === "LEFT" ? w.slice(0, n) : w.slice(L - n);
+      return mk(r, `What does ${xl(`=${kind}("${w}",${n})`)} return?`, v, [kind === "LEFT" ? w.slice(L - n) : w.slice(0, n), kind === "LEFT" ? w.slice(0, n - 1) : w.slice(L - n + 1), kind === "LEFT" ? w.slice(0, n + 1) : w.slice(L - n - 1)],
+        `${kind} takes ${n} characters from the ${kind === "LEFT" ? "start" : "end"}: "${v}".`, "Text · LEFT / RIGHT");
+    },
+    function caseFn(r) {
+      const t = pick(r, NAMES), k = pick(r, ["PROPER", "UPPER"]); const v = k === "UPPER" ? t.toUpperCase() : t.replace(/\b\w/g, (c) => c.toUpperCase());
+      return mk(r, `What does ${xl(`=${k}("${t}")`)} return?`, v, [k === "UPPER" ? t.replace(/\b\w/g, (c) => c.toUpperCase()) : t.toUpperCase(), t.charAt(0).toUpperCase() + t.slice(1), t],
+        `${k === "UPPER" ? "UPPER makes every letter capital" : "PROPER capitalises the first letter of each word"}: "${v}".`, "Text · UPPER / PROPER");
+    },
+    function findFn(r) {
+      const t = pick(r, ["Data Analytics", "Marco Alan Jones", "Applied Data Analysis", "Sri Lanka Airlines"]), ch = pick(r, ["a", "A", "n", "l"]), k = pick(r, ["FIND", "SEARCH"]);
+      const v = k === "FIND" ? findCS(ch, t) : findCI(ch, t), other = k === "FIND" ? findCI(ch, t) : findCS(ch, t);
+      return mk(r, `What does ${xl(`=${k}("${ch}","${t}")`)} return?`, v, [other, v === "#VALUE!" ? "0" : "#VALUE!", v === "#VALUE!" ? "1" : String(+v + 1)],
+        `${k} gives the position of the first match – ${k === "FIND" ? "FIND is case-sensitive" : "SEARCH ignores case"}: ${v}.`, "Text · FIND vs SEARCH");
+    },
+    function substFn(r) {
+      const w = pick(r, ["Statistics", "Mississippi", "Assessment", "Committee", "Probability"]), chars = [...new Set(w.toLowerCase().split(""))].filter((c) => w.split(c).length > 2);
+      const c = pick(r, chars.length ? chars : ["s"]), nth = pick(r, [0, 2]); let v;
+      if (nth) { let k = 0; v = w.replace(new RegExp(c, "g"), (m) => (++k === nth ? "#" : m)); } else v = w.split(c).join("#");
+      let k1 = 0; const firstOnly = w.replace(new RegExp(c, "g"), (m) => (++k1 === 1 ? "#" : m));
+      const nthOf = (k) => { let q = 0; return w.replace(new RegExp(c, "g"), (m) => (++q === k ? "#" : m)); };
+      const lastOnly = (() => { const i = w.lastIndexOf(c); return w.slice(0, i) + "#" + w.slice(i + 1); })();
+      return mk(r, `What does ${xl(`=SUBSTITUTE("${w}","${c}","#"${nth ? `,${nth}` : ""})`)} return?`, v,
+        [nth ? w.split(c).join("#") : firstOnly, w.replace(new RegExp(c, "gi"), "#"), nth ? nthOf(1) : lastOnly, nthOf(nth ? nth + 1 : 2), nth ? lastOnly : nthOf(3), w],
+        nth ? `Only occurrence number ${nth} of "${c}" is replaced: "${v}".` : `Every "${c}" (case-sensitive) is replaced: "${v}".`, "Text · SUBSTITUTE");
+    },
+    function replFn(r) {
+      const t = pick(r, ["ABCDEFGH", "2026-DA-1005", "Excel2024", "LKR15000"]), s = ri(r, 2, 4), n = ri(r, 1, 3), nw = pick(r, ["x", "##", "new"]);
+      const v = t.slice(0, s - 1) + nw + t.slice(s - 1 + n);
+      return mk(r, `What does ${xl(`=REPLACE("${t}",${s},${n},"${nw}")`)} return?`, v, [t.slice(0, s) + nw + t.slice(s + n), t.slice(0, s - 1) + nw + t.slice(s - 1), t.slice(0, s - 1) + nw + t.slice(s - 1 + n + 1)],
+        `REPLACE removes ${n} character(s) starting at position ${s} and puts "${nw}" there: "${v}".`, "Text · REPLACE");
+    },
+    function roundFn(r) {
+      const x = pick(r, [1, 1, 1, -1]) * (ri(r, 1000, 99999) / 100 + ri(r, 0, 9) / 1000), d = pick(r, [2, 1, 0, -1, -2]), k = pick(r, ["ROUND", "ROUNDUP", "ROUNDDOWN"]);
+      const fn = { ROUND: rNr, ROUNDUP: rUp, ROUNDDOWN: rDn }, v = fn[k](x, d), xs = xnum(x).replace("−", "-");
+      const others = ["ROUND", "ROUNDUP", "ROUNDDOWN"].filter((f) => f !== k).map((f) => xnum(fn[f](x, d)));
+      return mk(r, `What does ${xl(`=${k}(${xs},${d})`)} return?`, xnum(v), [...others, xnum(fn[k](x, d + 1)), xnum(Math.trunc(x))],
+        `${k === "ROUND" ? "Normal rounding" : k === "ROUNDUP" ? "ROUNDUP always goes AWAY from zero" : "ROUNDDOWN always goes TOWARDS zero"}; ${d >= 0 ? `${d} decimal place(s)` : `${d} means to the nearest ${10 ** -d}`}: ${xnum(v)}.`, "Number · ROUND family");
+    },
+    function ceilFn(r) {
+      const k = pick(r, ["CEILING", "FLOOR", "INT"]);
+      if (k === "INT") { const x = pick(r, [1, -1]) * (ri(r, 11, 99) / 10); const v = Math.floor(x); return mk(r, `What does ${xl(`=INT(${xnum(x).replace("−", "-")})`)} return?`, xnum(v), [xnum(Math.trunc(x) === v ? v + 1 : Math.trunc(x)), xnum(Math.round(x)), xnum(Math.ceil(x) === v ? v - 1 : Math.ceil(x))].filter((o) => o !== xnum(v)), `INT rounds DOWN to the integer below – for negatives that is further from zero: ${xnum(v)}.`, "Number · INT"); }
+      const m = pick(r, [5, 10, 30, 50, 100]), x = ri(r, 11, 999) + (pick(r, [0, 1]) ? ri(r, 1, 9) / 10 : 0); const v = k === "CEILING" ? Math.ceil(x / m - 1e-9) * m : Math.floor(x / m + 1e-9) * m;
+      return mk(r, `What does ${xl(`=${k}(${xnum(x)},${m})`)} return?`, xnum(v), [xnum(k === "CEILING" ? Math.floor(x / m) * m : Math.ceil(x / m) * m), xnum(Math.round(x / m) * m === v ? v + m : Math.round(x / m) * m), xnum(x)],
+        `${k} goes ${k === "CEILING" ? "UP" : "DOWN"} to a multiple of ${m}: ${xnum(v)}.`, "Number · CEILING / FLOOR");
+    },
+    function ifFn(r) {
+      const kind = pick(r, ["pass", "grade", "and"]);
+      if (kind === "pass") { const pm = pick(r, [40, 50, 60]), m = ri(r, pm - 10, pm + 10); const v = m >= pm ? "Pass" : "Fail";
+        return mk(r, `A2 contains ${m}. What does ${xl(`=IF(A2>=${pm},"Pass","Fail")`)} return?`, v, [v === "Pass" ? "Fail" : "Pass", "TRUE", "#NAME?"], `${m} ${m >= pm ? "≥" : "<"} ${pm}, so the ${m >= pm ? "TRUE" : "FALSE"} value is returned: ${v}.`, "Logical · IF"); }
+      if (kind === "grade") { const m = ri(r, 10, 99); const v = m >= 75 ? "A" : m >= 50 ? "B" : m >= 30 ? "C" : "D";
+        return mk(r, `E2 contains ${m}. What does ${xl('=IF(E2>=75,"A",IF(E2>=50,"B",IF(E2>=30,"C","D")))')} return?`, v, ["A", "B", "C", "D"].filter((g) => g !== v), `Tests run left to right; the first true test wins: ${m} → ${v}.`, "Logical · nested IF"); }
+      const a = ri(r, 14, 30), y = pick(r, ["Y", "N"]), op = pick(r, ["AND", "OR"]); const t = op === "AND" ? (a >= 18 && y === "Y") : (a >= 18 || y === "Y"); const v = t ? "OK" : "No";
+      return mk(r, `B2 = ${a} and C2 = "${y}". What does ${xl(`=IF(${op}(B2>=18,C2="Y"),"OK","No")`)} return?`, v, [v === "OK" ? "No" : "OK", "TRUE", "FALSE"],
+        `${op}: B2>=18 is ${a >= 18 ? "TRUE" : "FALSE"}, C2="Y" is ${y === "Y" ? "TRUE" : "FALSE"} → ${op} gives ${t ? "TRUE" : "FALSE"} → "${v}".`, "Logical · AND / OR");
+    },
+    function countIf(r) {
+      const g = Array.from({ length: 6 }, () => pick(r, ["M", "F"])), s = Array.from({ length: 6 }, () => ri(r, 40, 95)), cut = pick(r, [50, 60, 70, 80]);
+      const tbl = `A2:A7 (gender) = ${g.join(", ")}; B2:B7 (score) = ${s.join(", ")}.`, kind = pick(r, ["count", "sumif", "avgif", "countifs"]);
+      if (kind === "count") { const v = s.filter((x) => x > cut).length; return mk(r, `${tbl} What does ${xl(`=COUNTIF(B2:B7,">${cut}")`)} return?`, String(v), [String(s.filter((x) => x >= cut).length === v ? v + 1 : s.filter((x) => x >= cut).length), String(6 - v), String(s.filter((x) => x > cut).reduce((a, b) => a + b, 0))], `Scores above ${cut}: ${s.filter((x) => x > cut).join(", ") || "none"} → ${v}.`, "COUNTIF"); }
+      if (kind === "sumif") { const v = s.filter((_, i) => g[i] === "F").reduce((a, b) => a + b, 0); return mk(r, `${tbl} What does ${xl('=SUMIF(A2:A7,"F",B2:B7)')} return?`, String(v), [String(s.filter((_, i) => g[i] === "M").reduce((a, b) => a + b, 0)), String(g.filter((x) => x === "F").length), String(s.reduce((a, b) => a + b, 0))], `Add the scores in rows where A is "F": ${v}.`, "SUMIF"); }
+      if (kind === "avgif") { const f = s.filter((_, i) => g[i] === "M"); if (!f.length) return D05[8](r); const v = f.reduce((a, b) => a + b, 0) / f.length;
+        return mk(r, `${tbl} What does ${xl('=AVERAGEIF(A2:A7,"M",B2:B7)')} return (2 d.p.)?`, f2(v), [f2(s.reduce((a, b) => a + b, 0) / 6), f2(f.reduce((a, b) => a + b, 0) / 6), f2(v + 1)], `Average of the "M" scores ${f.join(", ")}: ${f2(v)}.`, "AVERAGEIF"); }
+      const v = s.filter((x, i) => g[i] === "F" && x >= cut).length;
+      return mk(r, `${tbl} What does ${xl(`=COUNTIFS(A2:A7,"F",B2:B7,">=${cut}")`)} return?`, String(v), [String(g.filter((x) => x === "F").length), String(s.filter((x) => x >= cut).length), String(v + 1)].filter((o) => o !== String(v)), `Both conditions must hold (female AND score ≥ ${cut}): ${v}.`, "COUNTIFS");
+    },
+    function refs(r) {
+      const col = (c) => String.fromCharCode(64 + c);
+      // two references in C1, each with its own $ pattern; the first always has a relative row so the copy changes something
+      const R = [{ c: 1, r: 1, fc: pick(r, [0, 1]), fr: 0 }, { c: 2, r: pick(r, [1, 2]), fc: pick(r, [0, 1]), fr: pick(r, [0, 1]) }];
+      if (!R[0].fc && !R[1].fc && !R[1].fr) R[1][pick(r, ["fc", "fr"])] = 1;      // always at least one $
+      const dc = ri(r, 0, 2), dr = ri(r, 1, 4), target = `${col(3 + dc)}${1 + dr}`;
+      const one = (x, mc, mr, showFix = true) => `${showFix && x.fc ? "$" : ""}${col(x.c + mc)}${showFix && x.fr ? "$" : ""}${x.r + mr}`;
+      const f = (fn) => "=" + R.map(fn).join("*");
+      const base = f((x) => one(x, 0, 0)), ans = f((x) => one(x, x.fc ? 0 : dc, x.fr ? 0 : dr));
+      const wrong = [f((x) => one(x, dc, dr)), base, f((x) => one(x, x.fr ? 0 : dc, x.fc ? 0 : dr)), f((x) => one(x, 0, dr)), f((x) => one(x, dc, 0)), f((x) => one(x, x.fc ? 0 : dc, x.fr ? 0 : dr, false)), f((x) => one(x, x.fc ? dc : 0, x.fr ? dr : 0)), f((x) => one(x, dc + 1, dr)), f((x) => one(x, dc, dr + 1))];
+      return mk(r, `C1 contains ${xl(base)}. It is copied to ${target}. What formula does ${target} contain?`, xl(ans), wrong.map(xl),
+        `Copying moves ${dc} column(s) right and ${dr} row(s) down. A $ freezes the part right after it (column or row); everything else shifts. Result: ${ans}.`, "Cell references ($)");
+    },
+    function dates(r) {
+      const y1 = ri(r, 1990, 2005), m1 = ri(r, 1, 12), d1 = ri(r, 1, 28), y2 = ri(r, 2020, 2026), m2 = ri(r, 1, 12), d2 = ri(r, 1, 28), k = pick(r, ["DATEDIF", "DAYS", "EDATE", "EOMONTH", "WEEKDAY"]);
+      if (k === "DATEDIF") { let v = y2 - y1; if (m2 < m1 || (m2 === m1 && d2 < d1)) v--;
+        return mk(r, `What does ${xl(`=DATEDIF(DATE(${y1},${m1},${d1}),DATE(${y2},${m2},${d2}),"y")`)} return?`, String(v), [String(y2 - y1 === v ? v + 1 : y2 - y1), String(v - 1), String(v * 12)], `"y" counts COMPLETE years: from ${d1}/${m1}/${y1} to ${d2}/${m2}/${y2} is ${v} full years.`, "Dates · DATEDIF (age)"); }
+      if (k === "DAYS") { const a = UTC(y2, m1, d1), v = ri(r, 10, 200), b = UTC(y2, m1, d1 + v);
+        return mk(r, `What does ${xl(`=DATE(${b.getUTCFullYear()},${b.getUTCMonth() + 1},${b.getUTCDate()})-DATE(${y2},${m1},${d1})`)} return?`, String(v), [String(v + 1), String(v - 1), String(Math.abs(v - 30))].filter((o) => o !== String(v)), `Dates are serial numbers (days), so subtracting gives the number of days: ${v}.`, "Dates · subtracting dates"); }
+      if (k === "EDATE") { const n = pick(r, [-4, -2, 1, 3, 6]), s = UTC(y2, m1, d1), e = UTC(y2, m1 + n, d1);
+        return mk(r, `What date does ${xl(`=EDATE("${ymd(s)}",${n})`)} give (format yyyy/mm/dd)?`, ymd(e), [ymd(UTC(y2, m1 - n, d1)), ymd(UTC(y2, m1, d1 + n)), ymd(UTC(y2, m1 + n + 1, 0))], `EDATE moves ${Math.abs(n)} month(s) ${n > 0 ? "forward" : "back"}, same day: ${ymd(e)}.`, "Dates · EDATE"); }
+      if (k === "EOMONTH") { const n = pick(r, [0, 1, 2, -1]), s = UTC(y2, m1, d1), e = UTC(y2, m1 + n + 1, 0);
+        return mk(r, `What date does ${xl(`=EOMONTH("${ymd(s)}",${n})`)} give (format yyyy/mm/dd)?`, ymd(e), [ymd(UTC(y2, m1 + n, 1)), ymd(UTC(y2, m1 + n, d1)), ymd(UTC(y2, m1 + n + 2, 0))], `EOMONTH gives the LAST day of the month ${n} month(s) away: ${ymd(e)}.`, "Dates · EOMONTH"); }
+      const s = UTC(y2, m1, d1), v = s.getUTCDay() + 1, names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      return mk(r, `${ymd(s)} is a ${names[s.getUTCDay()]}. What does ${xl(`=WEEKDAY("${ymd(s)}")`)} return?`, String(v), [String(v === 7 ? 6 : v + 1), String(s.getUTCDay() === 0 ? 7 : s.getUTCDay()), String(v === 1 ? 2 : v - 1)].filter((o) => o !== String(v)),
+        `By default WEEKDAY numbers Sunday = 1 … Saturday = 7, so ${names[s.getUTCDay()]} = ${v}.`, "Dates · WEEKDAY");
+    },
+  ];
+
+  window.ADA_GEN = { DA1011: { share: 0.6, list: D11 }, DA1013: { share: 0.6, list: D13 }, DA1014: { share: 0.4, list: D14 }, DA1002: { share: 0.6, list: D02 }, DA1005: { share: 0.6, list: D05 } };
   window.ADA_GEN_TEST = { phi, zfor };
 })();

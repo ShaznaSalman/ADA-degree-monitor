@@ -108,6 +108,14 @@ allq = []
 for q in QB.QS: q = dict(q); q["raw"] = False; allq.append(q)
 allq += q14
 qs = []
+# stable ids: a question that already exists (same section, group and text) keeps its old id, so saved quiz
+# attempts still point at the right question; only brand-new questions get new ids
+OLD = {}
+_old = REPO / "data" / "quiz.js"
+if _old.exists():
+    for oq in json.loads(_old.read_text(encoding="utf-8").split("window.QUIZ = ", 1)[1].rstrip().rstrip(";"))["questions"]:
+        OLD[(oq["s"], oq["g"], oq["q"])] = oq["id"]
+_next = max([int(v[1:]) for v in OLD.values()] + [-1]) + 1
 for i, q in enumerate(allq):
     t = q["q"] if q.get("raw") else html.escape(q["q"])
     if not q.get("raw"):
@@ -121,7 +129,10 @@ for i, q in enumerate(allq):
     o = q["o"] if q.get("raw") else [html.escape(x) for x in q["o"]]
     e = q["e"] if q.get("raw") else html.escape(q["e"])
     assert 0 <= q["a"] < len(o) and len(set(o)) == len(o), (q["q"], o)
-    qs.append(dict(id=f"q{i}", s=q["sec"], g=q["g"], q=t, o=o, a=q["a"], e=e, k=1 if q["keep"] else 0))
+    qid = OLD.get((q["sec"], q["g"], t))
+    if qid is None: qid = f"q{_next}"; _next += 1
+    qs.append(dict(id=qid, s=q["sec"], g=q["g"], q=t, o=o, a=q["a"], e=e, k=1 if q["keep"] else 0))
+assert len({q["id"] for q in qs}) == len(qs), "duplicate question ids"
 secs_with_q = {q["s"] for q in qs}
 for code, v in out_subj.items():
     for s in v["sections"]:

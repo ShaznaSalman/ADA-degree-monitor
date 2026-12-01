@@ -74,6 +74,93 @@ def extend(add):
     add(f"{S}-5", "04-5h", "The process of identifying and selecting a course of action to solve a problem is:", "decision making", ["motivation", "controlling", "organising"], "Lesson 5 definition.")
     add(f"{S}-5", "04-5i", "In equity theory, which is an INPUT?", "effort and skill", ["salary", "recognition", "job security"], "Inputs: experience, effort, loyalty, skill; outcomes: pay, recognition, security.")
 
+    # ---- more DA1004 questions (from the lecture notes) so daily papers repeat less ----
+    L1 = [
+        ("x01", "Managerial EFFICIENCY means:", "doing things right with minimum resources", ["doing the right things", "reaching the right goals", "inspiring followers"], "Efficient = doing things right; effective = doing the right things."),
+        ("x02", "Managerial EFFECTIVENESS means:", "doing the right things – reaching the right goals", ["using minimum resources", "cutting costs", "following procedures"], "Effective = right goals; efficient = right use of resources."),
+        ("x03", "Recruitment, job descriptions, training and liaison with trade unions belong to which business function?", "Human resources", ["Sales & marketing", "Finance & accounts", "Production"], "HR covers recruitment and retention, job descriptions, training, health and safety and union liaison."),
+        ("x04", "Cash flow, preparing accounts and raising equity or loans belong to:", "Finance & accounts", ["Customer service", "Human resources", "Research & development"], "Finance monitors income and spending and raises finance."),
+        ("x05", "New products, product testing and competitive advantage are the work of:", "Research & development", ["Customer service", "Administration", "Finance & accounts"], "R&D: new and improved products, testing, value added."),
+        ("x06", "After-sales service, enquiries and complaints are handled by:", "Customer service", ["Production", "Finance & accounts", "Research & development"], "Customer service monitors distribution, after-sales, complaints and PR."),
+        ("x07", "In SMART, 'How much? How many? How will I know it is done?' checks that a goal is:", "Measurable", ["Specific", "Attainable", "Timely"], "M = measurable."),
+        ("x08", "Goals should be written as:", "outcomes (ends), not actions (means)", ["actions to take each day", "the mission statement", "job descriptions"], "Lecture: write goals as outcomes, and communicate them to everyone."),
+        ("x09", "'Why the organisation exists now – what it does, for whom and how' is its:", "mission", ["vision", "goal", "strategy"], "Mission = present purpose; vision = long-term future."),
+        ("x10", "'Where the organisation wants to be in the long-term future' is its:", "vision", ["mission", "SMART goal", "budget"], "Vision is aspirational and long term."),
+        ("x11", "Strategy (Johnson & Scholes) is mainly about:", "long-term direction and scope, gaining advantage by configuring resources", ["daily operating procedures", "short-term cost cutting", "the organisation chart"], "Direction, scope, advantage, resources, environment, stakeholders."),
+        ("x12", "'Which external factors affect its ability to compete?' is the strategy element:", "Environment", ["Scope", "Resources", "Stakeholders"], "The six elements: direction, scope/markets, advantage, resources, environment, stakeholders."),
+        ("x13", "Interest rates, inflation and exchange rates are which PEST factor?", "Economic", ["Political", "Social", "Technological"], "Economic: growth, interest rates, inflation, exchange rates, taxes, unemployment."),
+        ("x14", "Health consciousness and age distribution are which PEST factor?", "Social", ["Economic", "Political", "Technological"], "Social: income and age distribution, attitudes, fashion, health consciousness."),
+        ("x15", "Speed of obsolescence and the rate of technology transfer are which PEST factor?", "Technological", ["Social", "Economic", "Political"], "Technological factors."),
+        ("x16", "A competitor opening a store nearby is, in SWOT terms, a:", "Threat (external)", ["Weakness (internal)", "Strength (internal)", "Opportunity (internal)"], "Competitors and their actions are external threats."),
+        ("x17", "In Porter's Five Forces, the threat of new entrants is HIGH when:", "entry barriers are low", ["there are few substitutes", "suppliers are many", "brand loyalty is strong"], "Low barriers (capital, brand, regulation, scale) let new firms in."),
+        ("x18", "Buyers' bargaining power is high when buyers:", "are few and large, or can switch easily", ["have no alternatives", "are many and small", "face high switching costs"], "Few, large or mobile buyers can push prices down."),
+        ("x19", "Which force sits at the centre of Porter's model?", "Rivalry among existing competitors", ["Threat of substitutes", "Power of suppliers", "Threat of new entrants"], "Rivalry is intensified by the other four forces."),
+        ("x20", "Selling existing products to a new region or foreign market is:", "market development", ["market penetration", "product development", "diversification"], "Existing products → new markets."),
+        ("x21", "Price cuts and promotions to raise market share with current products is:", "market penetration", ["market development", "diversification", "product development"], "Existing products, existing markets – the lowest-risk option."),
+        ("x22", "A move into a supplier's business to secure supply is:", "vertical (related) diversification", ["unrelated diversification", "market penetration", "market development"], "Vertical: into the supplier's or the customer's business."),
+        ("x23", "Diversification into completely unrelated products and markets is called:", "conglomerate (unrelated) diversification", ["concentric diversification", "vertical integration", "market penetration"], "No commonality – considerable risk."),
+        ("x24", "The correct order of the four management functions is:", "Planning → Organising → Leading → Controlling", ["Organising → Planning → Controlling → Leading", "Leading → Planning → Organising → Controlling", "Planning → Controlling → Organising → Leading"], "P-O-L-C, supported by decision making and motivating."),
+    ]
+    L2 = [
+        ("x01", "The formal system of task and reporting relationships is the:", "organisational structure", ["organisational culture", "strategy", "mission"], "Lesson 2 definition."),
+        ("x02", "Tall vs flat is which kind of differentiation?", "vertical", ["horizontal", "divisional", "functional"], "Vertical = number of levels; horizontal = functional, divisional, matrix."),
+        ("x03", "A FLAT structure typically has:", "few levels and wide spans of control", ["many levels and narrow spans", "two bosses per employee", "many promotion steps"], "Flat = few levels, wide spans."),
+        ("x04", "A disadvantage of a FLAT structure is:", "managers can be overloaded and there are fewer promotion steps", ["slow decisions", "high management cost", "messages distorted through many levels"], "Flat: overload, less supervision, fewer promotions, role confusion."),
+        ("x05", "An advantage of a TALL structure is:", "close supervision and many promotion opportunities", ["fast communication", "low management cost", "more autonomy"], "Tall: control, clear authority, promotion ladder."),
+        ("x06", "Grouping by product, customer group or region is a:", "divisional structure", ["functional structure", "matrix structure", "flat structure"], "Divisional = by product, service, customer or region."),
+        ("x07", "An advantage of a divisional structure is:", "fast response and focus on customer needs", ["no duplicated resources", "easy coordination between divisions", "one boss per function"], "Divisions are close to their customers."),
+        ("x08", "A disadvantage of a matrix structure is:", "dual reporting causes conflict and confusion", ["experts cannot be shared", "it is inflexible", "it suits only simple work"], "Two bosses → conflict and more meetings."),
+        ("x09", "Which structure is best for complex projects needing shared experts?", "matrix", ["functional", "tall", "divisional"], "Matrix shares specialists across projects."),
+        ("x10", "Creating the structure and culture so the company runs efficiently and effectively is:", "organisational design", ["controlling", "strategic analysis", "recruitment"], "Design depends on each organisation's circumstances."),
+    ]
+    L3 = [
+        ("x01", "Leadership as a PROCESS is:", "using non-coercive influence to direct a group towards a goal", ["holding a senior position", "punishing poor performance", "writing budgets"], "Process definition; as a property it is the traits attributed to successful influencers."),
+        ("x02", "Which describes MANAGEMENT rather than leadership?", "plans and budgets, producing order and stability", ["sets a vision and inspires", "produces change", "imaginative ideas"], "Management: processes, systems, order; leadership: vision and change."),
+        ("x03", "A problem with the trait approach is that:", "there are no universal traits that work in all situations", ["leaders can be trained too easily", "it ignores born qualities", "it is too democratic"], "Trait theory predicts who emerges better than who is effective."),
+        ("x04", "Why is the behavioural approach called more 'democratic'?", "anyone can become a leader with the right training and environment", ["leaders are elected", "it needs innate qualities", "it ignores behaviour"], "Behaviourism: leaders are made, not born."),
+        ("x05", "Subordinates help decide while the leader keeps final responsibility. This is:", "democratic leadership", ["autocratic leadership", "laissez-faire leadership", "transactional leadership"], "Communication flows up and down; authority is delegated."),
+        ("x06", "Autocratic leadership is most suitable for:", "urgent decisions and emergencies", ["complex problems needing many ideas", "highly skilled creative teams", "building commitment slowly"], "Fast, top-down decisions; can lower morale."),
+        ("x07", "The style that focuses on group process – light touch with high-functioning groups – is:", "facilitative", ["autocratic", "charismatic", "transactional"], "Facilitative leaders monitor group dynamics."),
+        ("x08", "The style that teaches, supervises and improves followers' skills is:", "coaching", ["laissez-faire", "autocratic", "strategic"], "Coaching motivates, inspires and develops skills."),
+        ("x09", "Which leader transforms followers' values and beliefs, not just attitudes?", "charismatic", ["transactional", "laissez-faire", "facilitative"], "Unlike a merely populist leader."),
+        ("x10", "Which leadership style keeps the status quo?", "transactional", ["transformational", "visionary", "strategic"], "Transactional = exchange: rewards for meeting objectives."),
+        ("x11", "On the Managerial Grid, high concern for people AND production is:", "team leader", ["country club", "middle-of-the-road", "authority-compliance"], "The ideal: teamwork and commitment."),
+        ("x12", "On the Managerial Grid, pay in exchange for performance with pressure through rules is:", "authority-compliance", ["impoverished", "team leader", "country club"], "Low people, high task – used in crises."),
+        ("x13", "Medium concern for both people and task is the:", "middle-of-the-road style", ["team leader style", "impoverished style", "country club style"], "Balances task and people; adequate performance."),
+        ("x14", "The two axes of the Managerial Grid are:", "concern for people and concern for production", ["authority and responsibility", "efficiency and effectiveness", "planning and controlling"], "Blake & Mouton."),
+    ]
+    L4 = [
+        ("x01", "Controlling means:", "making sure actual activities match planned activities", ["setting the mission", "choosing leaders", "grouping people into departments"], "Lesson 4 definition."),
+        ("x02", "The correct order of the control process is:", "set standards → measure → compare → take action", ["measure → set standards → act → compare", "act → measure → compare → set standards", "compare → measure → set standards → act"], "Four steps."),
+        ("x03", "Screening job applicants before hiring is:", "feedforward control", ["concurrent control", "feedback control", "strategic analysis"], "Feedforward prevents problems before they occur."),
+        ("x04", "A final quality inspection of finished goods is:", "feedback control", ["feedforward control", "concurrent control", "planning"], "Feedback reviews results after the activity."),
+        ("x05", "Which is a reason controlling matters?", "it detects deviations early, before they grow", ["it replaces planning", "it removes the need for standards", "it makes delegation impossible"], "Also: quality, less waste, accountability, better future plans."),
+        ("x06", "How does controlling link to planning?", "planning sets the standards that controlling measures against", ["controlling happens before planning", "they are unrelated", "controlling sets the mission"], "It closes the loop of the management process."),
+        ("x07", "On-time delivery, defect % and cycle time belong to which BSC perspective?", "Internal process", ["Customer", "Financial", "Learning and growth"], "Which processes must we excel at?"),
+        ("x08", "Return on investment and profit per employee belong to which BSC perspective?", "Financial", ["Customer", "Internal process", "Learning and growth"], "How do we look to shareholders?"),
+        ("x09", "The BSC question 'How should we appear to customers?' is the:", "Customer perspective", ["Financial perspective", "Internal process perspective", "Learning and growth perspective"], "Measures: satisfaction, loyalty, retention, market share."),
+        ("x10", "The four BSC perspectives are arranged around:", "vision and strategy", ["the organisation chart", "the budget", "the mission statement only"], "Kaplan and Norton's scorecard links measures to strategy."),
+    ]
+    L5 = [
+        ("x01", "Motivation is defined as:", "the set of forces that make people behave in certain ways", ["the pay system", "a leadership style", "a control process"], "Lesson 5 definition."),
+        ("x02", "Paying workers per item produced ('piece rate') reflects:", "Taylor's view that people work for money", ["Maslow's hierarchy", "equity theory", "Herzberg's motivators"], "Taylor (1911), early assembly lines."),
+        ("x03", "Which motivation theory is a PROCESS theory?", "equity theory", ["Maslow's hierarchy", "Herzberg's two-factor theory", "Taylor's scientific management"], "Process theories explain why and how; content theories explain what."),
+        ("x04", "Reinforcement theory is about:", "how outcomes shape behaviour", ["what people need", "comparing fairness", "levels of needs"], "Rewards and consequences shape future behaviour."),
+        ("x05", "Friends, acceptance and group membership are which Maslow level?", "Love and belonging", ["Esteem", "Safety", "Self-actualisation"], "Third level."),
+        ("x06", "Challenging work, creativity and reaching full potential are which Maslow level?", "Self-actualisation", ["Esteem", "Love and belonging", "Physiological"], "Becoming 'all you can be'."),
+        ("x07", "Status, recognition and self-confidence belong to which Maslow level?", "Esteem", ["Safety", "Self-actualisation", "Love and belonging"], "Lower esteem: respect from others; higher: confidence, mastery."),
+        ("x08", "Physical and economic security is which Maslow level?", "Safety", ["Physiological", "Esteem", "Love and belonging"], "Second level."),
+        ("x09", "Which is a Herzberg HYGIENE factor?", "job security", ["achievement", "recognition", "personal growth"], "Hygiene: policies, supervision, relations, pay, security, conditions."),
+        ("x10", "When Herzberg's motivators are ABSENT, workers are:", "not dissatisfied, just not motivated", ["dissatisfied", "highly motivated", "self-actualised"], "Satisfaction and dissatisfaction have separate causes."),
+        ("x11", "Herzberg's motivators map to which Maslow levels?", "esteem and self-actualisation", ["physiological and safety", "safety and belonging", "physiological only"], "Hygiene ≈ physiological, safety, belonging."),
+        ("x12", "In equity theory, a worker who feels under-rewarded is likely to:", "reduce effort, ask for more or leave", ["work harder for free", "feel motivated", "ignore the comparison"], "Unequal outcome/input ratios → demotivation."),
+        ("x13", "In equity theory, which is an OUTCOME?", "recognition and advancement", ["experience", "effort", "skill"], "Outcomes: salary, recognition, responsibility, advancement, security."),
+        ("x14", "The motivation framework starts with:", "a need (deficiency)", ["choosing a behaviour", "evaluating satisfaction", "a reward"], "Need → search → choose → evaluate → decide future needs."),
+    ]
+    for sec, items in ((1, L1), (2, L2), (3, L3), (4, L4), (5, L5)):
+        for g, q, a, w, e in items:
+            add(f"{S}-{sec}", f"04-{sec}{g}", q, a, w, e)
+
     S = "DA1005"
     add(f"{S}-1", "05-1g", "=$A$1 is copied from B1 to C5. It becomes:", "=$A$1", ["=B5", "=$A$5", "=A$1"], "Absolute references never change when copied.")
     add(f"{S}-1", "05-1h", "With A$1, what stays fixed when the formula is copied?", "the row 1", ["the column A", "both", "neither"], "$ before the row number fixes the row.")
