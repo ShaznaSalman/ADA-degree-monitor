@@ -26,7 +26,7 @@
   function loadState() {
     let x = {};
     try { x = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { x = {}; }
-    const s = Object.assign({ v: 3, grades: {}, done: {}, theme: null, mat: {}, quiz: [], sec: {}, run: null, runU: 0, ts: {}, cards: {}, sess: {}, daily: {}, dpaper: {}, dcfg: {}, steps: {}, saved: null, lastBackup: null }, x);
+    const s = Object.assign({ v: 3, grades: {}, done: {}, theme: null, mat: {}, quiz: [], sec: {}, run: null, runU: 0, ts: {}, cards: {}, sess: {}, daily: {}, dpaper: {}, dcfg: {}, steps: {}, rep: {}, saved: null, lastBackup: null }, x);
     s.ui = Object.assign({}, UI_DEFAULT, x.ui || {});
     if (P && P.grades) for (const k in P.grades) if (!(k in s.grades)) s.grades[k] = P.grades[k];
     return s;
@@ -38,7 +38,7 @@
     showSaved(); if (typeof schedulePush === "function") schedulePush();
   }
   // every change to synced progress records WHEN it happened (also for un-ticks), so devices can be merged item by item
-  const MAPS = ["grades", "done", "mat", "sec", "cards", "sess", "daily", "dpaper", "dcfg", "steps"];   // synced maps (cards = flashcard boxes, sess = study sessions)
+  const MAPS = ["grades", "done", "mat", "sec", "cards", "sess", "daily", "dpaper", "dcfg", "steps", "rep"];   // synced maps (cards = flashcard boxes, sess = study sessions)
   function setK(map, k, v) { if (v == null || v === "") delete S[map][k]; else S[map][k] = v; S.ts[map + "|" + k] = Date.now(); }
   function setRun(r) { S.run = r; S.runU = Date.now(); }
   // ask the browser not to evict our data (honoured on installed apps / https)
@@ -96,14 +96,16 @@
     $("#k-done").textContent = T.done;
     const kc = $("#k-class"); kc.textContent = klass(T.gpa); kc.className = "class-pill" + (T.gpa >= 3.7 ? " first" : "");
     kpis($("#kpis"), T);
-    graph(); heat(); upcoming(); nextdo(); weak(); timerCard(); readiness();
+    graph(); heat(); upcoming(); nextdo(); weak(); timerCard(); readiness(); reportCard();
   }
   // sections whose quiz is not yet passed (80%), for subjects with a question bank – nearest exam first
   function weak() {
     const out = [];
     for (const s of D.subjects) {
       if (!QZ.subjects[s.code]) continue;
-      const soon = s.exam && s.exam >= TODAY ? s.exam : "9999";
+      const g = S.grades[s.code], resit = g === "AB" || (g in GP && GP[g] < 2);
+      if (!resit && (g in GP || (s.exam && s.exam < TODAY))) continue;      // passed, or exam over and waiting for the result
+      const soon = s.exam && s.exam >= TODAY ? s.exam : resit ? "9000" : "9999";
       for (const sec of QZ.subjects[s.code].sections) {
         if (sec.id.endsWith("-0") || !sec.nq) continue;
         const b = best(sec.id);
@@ -112,7 +114,7 @@
     }
     out.sort((x, y) => x.soon.localeCompare(y.soon) || (x.b ?? -1) - (y.b ?? -1));
     $("#weak").innerHTML = out.length ? out.slice(0, 8).map(({ s, sec, b }) =>
-      `<li><span class="d">${s.code}</span><span>${esc(sec.title)}<br><span class="small dim">${b == null ? "not tried yet" : `best ${pct(b)} – need ${PASS * 100}%`}${s.exam && s.exam >= TODAY ? ` · exam in ${daysTo(s.exam)}d` : ""}</span></span><button class="btn sm" data-start="${sec.id}">Quiz</button></li>`).join("")
+      `<li><span class="d">${s.code}</span><span>${esc(sec.title)}<br><span class="small dim">${b == null ? "not tried yet" : `best ${pct(b)} – need ${PASS * 100}%`}${s.exam && s.exam >= TODAY ? ` · exam in ${daysTo(s.exam)}d` : " · re-sit"}</span></span><button class="btn sm" data-start="${sec.id}">Quiz</button></li>`).join("")
       : `<li><span></span><span class="dim">Every section quiz passed at ${PASS * 100}%+. 🎉</span><span></span></li>`;
   }
   function graph() {
@@ -149,6 +151,9 @@
     for (const a of S.quiz) bump(iso(new Date(a.id)));       // quiz attempts
     for (const k in S.sess) bump(S.sess[k].d);               // focus sessions
     for (const k in S.cards) bump(S.cards[k].last);          // flashcards reviewed (latest day)
+    for (const k in S.daily) bump(k.slice(0, 10));           // daily papers
+    for (const k in S.steps) bump(S.steps[k]);               // step-by-step types
+    for (const k in S.rep) bump(S.rep[k]);                   // report steps
     const start = new Date(year, 0, 1); start.setDate(start.getDate() - start.getDay());
     const end = new Date(year, 11, 31);
     let cells = "", months = "", lastM = -1, col = 0, total = 0;
@@ -172,11 +177,12 @@
   }
   const examWho = (e) => { const s = D.subjects.filter((x) => x.exam === e.date).map((x) => x.code); return s.length ? ` <span class="dim">(${s.join(", ")})</span>` : ""; };
   function nextdo() {
-    const subs = D.subjects.filter((s) => s.exam && s.exam >= TODAY).sort((a, b) => a.exam.localeCompare(b.exam));
+    const resit = (s) => S.grades[s.code] === "AB" || (S.grades[s.code] in GP && GP[S.grades[s.code]] < 2);
+    const subs = D.subjects.filter((s) => s.exam && s.exam >= TODAY).sort((a, b) => a.exam.localeCompare(b.exam)).concat(D.subjects.filter((s) => resit(s) && !(s.exam && s.exam >= TODAY)));
     const out = [];
     for (const s of subs) {
       const open = s.tasks.filter((t) => !S.done[tid(s, t)]).sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
-      open.slice(0, 3).forEach((t) => out.push([s, t]));
+      open.slice(0, resit(s) ? 2 : 3).forEach((t) => out.push([s, t]));
       if (out.length >= 7) break;
     }
     $("#nextdo").innerHTML = out.length ? out.map(([s, t]) => `<li><span class="d">${s.code}</span><span>${esc(t.title)}</span><span class="lbl">${esc(t.label)}</span></li>`).join("")
@@ -590,6 +596,8 @@
     const el = $("#timer"); if (!el) return;
     const t = S.ui.timer, subs = D.subjects.filter((s) => s.exam && s.exam >= TODAY).concat(D.subjects.filter((s) => !(s.exam && s.exam >= TODAY)));
     const w = weekMinutes();
+    const cur = D.subjects.find((x) => x.code === S.ui.tsub);           // exam over and not a re-sit → default to the next exam
+    if (!t && cur && cur.exam && cur.exam < TODAY && S.grades[cur.code] !== "AB" && subs[0]) S.ui.tsub = subs[0].code;
     if (!t) {
       el.innerHTML = `<div class="timer-row"><label>Subject<select id="tm-sub">${subs.map((s) => `<option value="${s.code}" ${s.code === S.ui.tsub ? "selected" : ""}>${s.code} · ${esc(s.name)}</option>`).join("")}</select></label>
         <label>Length<select id="tm-len">${[[25, 5], [50, 10], [15, 3]].map(([f, b]) => `<option value="${f}-${b}" ${S.ui.tlen === `${f}-${b}` ? "selected" : ""}>${f} min focus · ${b} min break</option>`).join("")}</select></label>
@@ -644,8 +652,10 @@
   function readiness() {
     const el = $("#ready"); if (!el) return;
     const subs = D.subjects.filter((s) => s.exam && s.exam >= TODAY).sort((a, b) => a.exam.localeCompare(b.exam));
-    if (!subs.length) { el.innerHTML = `<p class="dim">No upcoming exams.</p>`; return; }
-    el.innerHTML = subs.map((s) => {
+    const waiting = D.subjects.filter((s) => s.exam && s.exam < TODAY && !S.grades[s.code]);
+    const wait = waiting.length ? `<p class="small wait-res">⏳ <b>Awaiting results:</b> ${waiting.map((s) => s.code).join(", ")} – <a href="#subjects">enter the grade</a> when results come out; GPA, certificate checks and badges update instantly.</p>` : "";
+    if (!subs.length) { el.innerHTML = `<p class="dim">No upcoming exams.</p>` + wait; return; }
+    el.innerHTML = wait + subs.map((s) => {
       const ms = s.tasks.length ? s.tasks.filter((t) => S.done[tid(s, t)]).length / s.tasks.length : 0;
       const secs = (QZ.subjects[s.code] ? QZ.subjects[s.code].sections : []).filter((x) => !x.id.endsWith("-0"));
       const secDone = secs.length ? secs.filter((x) => S.sec[x.id]).length / secs.length : null;
@@ -719,7 +729,7 @@
     let xp = 0;
     for (const k in S.daily) xp += 50 + 5 * S.daily[k].score;
     for (const a of S.quiz) xp += 2 * a.score;
-    xp += 10 * Object.keys(S.done).length + 3 * Object.keys(S.mat).length + 25 * Object.keys(S.sec).length + 15 * Object.keys(S.steps).length;
+    xp += 10 * Object.keys(S.done).length + 10 * Object.keys(S.rep).length + 3 * Object.keys(S.mat).length + 25 * Object.keys(S.sec).length + 15 * Object.keys(S.steps).length;
     for (const k in S.cards) xp += 2 * (S.cards[k].n || 1);
     for (const k in S.sess) xp += S.sess[k].m || 0;
     return xp;
@@ -951,6 +961,55 @@
     const k = d.dataset.stkeep, o = new Set(S.ui.stepOpen || []); if (d.open) o.add(k); else o.delete(k); S.ui.stepOpen = [...o]; save();
   }, true);
 
+
+  // ---------- DA1015 report tracker (survey: commuting challenges and quality of life) ----------
+  const REP = { code: "DA1015", groups: [
+    ["1 · Data preparation", [
+      ["d1", "Download the Google Form responses to Excel/CSV and keep an untouched raw copy"],
+      ["d2", "Remove “No” to consent (Q1) and anyone outside the inclusion criteria; note n before and after"],
+      ["d3", "Code the agreement items Q10–Q15 and Q17–Q21 as 1–5; check for missing answers"],
+      ["d4", "Q14 and Q15 are POSITIVE statements – reverse-code them (6 − x) before building a challenge score"],
+      ["d5", "Tidy “Other (please specify)” answers and group Q5 occupations into a few categories"]]],
+    ["2 · Analysis", [
+      ["a1", "Sample profile: frequency tables and % for age, gender, employment, district (Q2–Q4, Q6) + bar charts"],
+      ["a2", "Commuting patterns: one-way time, days per week, main mode (Q7–Q9) – tables and charts"],
+      ["a3", "Challenges Q10–Q15: % agree (4–5), median and mode per item; one stacked bar chart"],
+      ["a4", "Monthly cost (Q16): distribution, and a cross-tab of cost × main mode (Q9)"],
+      ["a5", "Quality of life Q17–Q21: % agree, median and mode; stacked bar chart"],
+      ["a6", "Scores: challenge score = mean of Q10–Q15 (Q14, Q15 reversed); impact score = mean of Q17–Q21"],
+      ["a7", "Compare the impact score by commute time (Q7) and by mode (Q9) – box plots or grouped means"],
+      ["a8", "Relationship: challenge score vs impact score – scatter plot and correlation (Spearman suits Likert data)"],
+      ["a9", "Cross-tab of commute time × work-life balance (Q18); chi-square test if it is covered in DA1015"],
+      ["a10", "Coping strategies Q22 (tick all that apply): count each option, % of respondents, sorted bar chart"]]],
+    ["3 · Writing the report", [
+      ["w1", "Title page (title, course, group members and index numbers, date) and a short abstract"],
+      ["w2", "Introduction: commuting in Sri Lanka, and the objectives (identify challenges; impact on productivity, health and quality of life; solutions)"],
+      ["w3", "Methodology: population and inclusion criteria, sampling method, questionnaire sections, Google Form collection dates, ethics (voluntary, anonymous), tools used"],
+      ["w4", "Results: every table and figure numbered and titled, each followed by 1–2 sentences of interpretation"],
+      ["w5", "Discussion: answer each objective; limitations (online convenience sample, self-reported data, uneven districts)"],
+      ["w6", "Conclusion and recommendations (e.g. public transport reliability, flexible hours, safety)"],
+      ["w7", "References and appendices: questionnaire, cover letter, data coding sheet"]]],
+    ["4 · Finish", [
+      ["f1", "Check against the assignment brief / marking guide (add any missing required sections)"],
+      ["f2", "Proof-read; consistent figure and table numbers; page numbers; file named as required"],
+      ["f3", "Submit before the deadline and keep a copy of the submission receipt"]]]] };
+  function reportCard() {
+    const el = $("#report"); if (!el) return;
+    const subj = D.subjects.find((s) => s.code === REP.code), due = subj && subj.exam;
+    const all = REP.groups.flatMap((g) => g[1]), done = all.filter(([id]) => S.rep[id]).length, left = due ? daysTo(due) : null;
+    if (due && left < -14) { el.closest(".card").hidden = true; return; }
+    const next = all.filter(([id]) => !S.rep[id]).slice(0, 3);
+    const perDay = left > 0 ? Math.ceil((all.length - done) / left) : all.length - done;
+    el.innerHTML = `<div class="rep-top"><div><b class="mono">${done}/${all.length}</b> steps done${due ? ` · due <b>${fmt(due)}</b> (${left > 0 ? `${left} days left` : left === 0 ? "today" : "past"})` : ""}${left > 0 && done < all.length ? ` · about <b>${perDay}</b> step${perDay > 1 ? "s" : ""} a day keeps you on track` : ""}</div>
+      <span class="pbar"><i style="width:${100 * done / all.length}%"></i></span></div>
+      ${next.length ? `<p class="small"><b>Next:</b> ${next.map(([, t]) => esc(t)).join(" · ")}</p>` : `<p class="small"><b>Every step is done – submit and celebrate. 🎉</b></p>`}
+      <p class="small dim">Built from your questionnaire and cover letter (the assignment brief is not in your folder) – tick <b>Check against the brief</b> once you have it.</p>
+      ${REP.groups.map(([g, items]) => `<details class="rep-g" ${S.ui.repOpen === g ? "open" : ""} data-repg="${esc(g)}"><summary><b>${esc(g)}</b> <span class="small dim">${items.filter(([id]) => S.rep[id]).length}/${items.length}</span></summary>
+        <ul class="rep-list">${items.map(([id, t]) => `<li><label class="chk"><input type="checkbox" data-rep="${id}" ${S.rep[id] ? "checked" : ""}> <span>${esc(t)}</span></label>${S.rep[id] ? `<span class="small dim">${fmt(S.rep[id])}</span>` : ""}</li>`).join("")}</ul></details>`).join("")}`;
+  }
+  document.addEventListener("change", (e) => { const c = e.target.closest("[data-rep]"); if (!c) return; setK("rep", c.dataset.rep, c.checked ? iso(new Date()) : null); save(); reportCard(); checkBadges(); });
+  document.addEventListener("toggle", (e) => { const d = e.target; if (d.matches && d.matches("details.rep-g") && d.open) { S.ui.repOpen = d.dataset.repg; save(); } }, true);
+
   // ---------- shell ----------
   function navCount() { const T = totals(); $("#nav-open").textContent = T.tasks - T.done; }
   const VIEWS = { overview, milestones, subjects, timetable, guide, materials, learn, quiz, cards, daily, steps: stepsView, handbook };
@@ -1009,7 +1068,7 @@
     if (a.run && a.quiz.some((q) => q.from && q.from === a.run.t0)) a.run = null;   // finished on another device
     return a;
   }
-  const syncPart = (x) => ({ v: 3, grades: x.grades, done: x.done, mat: x.mat, sec: x.sec, cards: x.cards, sess: x.sess, daily: x.daily, dpaper: x.dpaper, dcfg: x.dcfg, steps: x.steps, ts: x.ts, quiz: x.quiz, run: x.run, runU: x.runU });
+  const syncPart = (x) => ({ v: 3, grades: x.grades, done: x.done, mat: x.mat, sec: x.sec, cards: x.cards, sess: x.sess, daily: x.daily, dpaper: x.dpaper, dcfg: x.dcfg, steps: x.steps, rep: x.rep, ts: x.ts, quiz: x.quiz, run: x.run, runU: x.runU });
   window.ADA_MERGE = mergeInto;   // exposed for testing
 
   // ---------- cross-device sync through a PRIVATE GitHub repository ----------

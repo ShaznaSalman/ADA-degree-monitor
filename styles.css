@@ -379,3 +379,11 @@ input.bl.ok { border-color: var(--pass); background: color-mix(in srgb, var(--pa
 input.bl.self { border-color: var(--wait); } input.bl.shown { border-color: var(--up); color: var(--muted); }
 @media (max-width: 1100px) { .rank { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .rk-stats { grid-template-columns: repeat(3, 1fr); } .badges { grid-template-columns: repeat(2, 1fr); gap: 8px; } .badge .small { display: none; } .st-ex { grid-template-columns: 1fr; } input.bl { font-size: 16px; } .rank-chip { font-size: 12px; padding: 4px 8px; } }
+
+/* ---------- report tracker, awaiting results ---------- */
+.rep-top { display: flex; flex-direction: column; gap: 6px; } .rep-top .pbar { flex: none; height: 6px; }
+.rep-g { border-top: 1px solid var(--line); padding: 6px 0; } .rep-g summary { cursor: pointer; }
+.rep-list { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; gap: 5px; }
+.rep-list li { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; } .rep-list .chk { align-items: flex-start !important; }
+.rep-list .chk input { margin-top: 3px; flex: none; } .rep-list input:checked + span { color: var(--muted); text-decoration: line-through; }
+.wait-res { background: var(--sunk); border-left: 3px solid var(--wait); padding: 5px 9px; border-radius: 6px; margin: 0 0 8px; }

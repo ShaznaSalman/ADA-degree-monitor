@@ -8,7 +8,7 @@ No install, no build step: open `index.html` in a browser, or use the hosted ver
 
 | Tab | What it does |
 |---|---|
-| **Overview** | GPA, credits, class range, countdown to the next exam, a *degree graph*, a year-long *study activity* heatmap (milestones closed, files ticked and quizzes taken), what is coming up, what to study next, **weak spots** (section quizzes not yet passed), a **study timer** (Pomodoro, logs minutes per subject; ‘Study this week’ KPI) and **exam readiness** per upcoming exam (milestones, sections, quiz scores and flashcards combined). |
+| **Overview** | GPA, credits, class range, countdown to the next exam, a *degree graph*, a year-long *study activity* heatmap (milestones closed, files ticked and quizzes taken), what is coming up, what to study next, **weak spots** (section quizzes not yet passed – next exam first, then re-sits), an **awaiting results** prompt, the **DA1015 report checklist** (25 steps for the commuting-survey report, with a deadline pace), a **study timer** (Pomodoro, logs minutes per subject; ‘Study this week’ KPI) and **exam readiness** per upcoming exam (milestones, sections, quiz scores and flashcards combined). |
 | **Milestones** | Every subject is a milestone due on its exam date. Lectures, practice sheets, past papers, revision sheets, tutorials, mocks, recall papers and formula sheets are issues – tick one to close it. |
 | **Subjects & grades** | All 15 Level I subjects, credits, exam dates, grade picker, grade points, status, prerequisites, Level I Certificate checks and the First Class "points budget". |
 | **Timetable** | The 2026 Level I lecture schedule from the official sheet, filterable by subject, with exams and deadlines highlighted. |
