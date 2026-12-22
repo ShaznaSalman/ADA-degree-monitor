@@ -423,6 +423,36 @@ window.DEGREE = {
      "kind": "past",
      "label": "past-paper",
      "title": "Past paper: DA1002 - 2024 Past Paper"
+    },
+    {
+     "id": "mock:DA1002 Mock Paper 01",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1002 Mock Paper 01"
+    },
+    {
+     "id": "mock:DA1002 Mock Paper 02",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1002 Mock Paper 02"
+    },
+    {
+     "id": "mock:DA1002 Mock Paper 03",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1002 Mock Paper 03"
+    },
+    {
+     "id": "mock:DA1002 Mock Paper 04",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1002 Mock Paper 04"
+    },
+    {
+     "id": "mock:DA1002 Mock Paper 05",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1002 Mock Paper 05"
     }
    ]
   },
@@ -492,6 +522,36 @@ window.DEGREE = {
      "kind": "past",
      "label": "past-paper",
      "title": "Past paper: DA1004 - 2024 Past Paper"
+    },
+    {
+     "id": "mock:DA1004 Mock Paper 01",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1004 Mock Paper 01"
+    },
+    {
+     "id": "mock:DA1004 Mock Paper 02",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1004 Mock Paper 02"
+    },
+    {
+     "id": "mock:DA1004 Mock Paper 03",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1004 Mock Paper 03"
+    },
+    {
+     "id": "mock:DA1004 Mock Paper 04",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1004 Mock Paper 04"
+    },
+    {
+     "id": "mock:DA1004 Mock Paper 05",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1004 Mock Paper 05"
     }
    ]
   },
@@ -557,6 +617,36 @@ window.DEGREE = {
      "kind": "past",
      "label": "past-paper",
      "title": "Past paper: DA1005 - 2024 Past Paper"
+    },
+    {
+     "id": "mock:DA1005 Mock Paper 01",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1005 Mock Paper 01"
+    },
+    {
+     "id": "mock:DA1005 Mock Paper 02",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1005 Mock Paper 02"
+    },
+    {
+     "id": "mock:DA1005 Mock Paper 03",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1005 Mock Paper 03"
+    },
+    {
+     "id": "mock:DA1005 Mock Paper 04",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1005 Mock Paper 04"
+    },
+    {
+     "id": "mock:DA1005 Mock Paper 05",
+     "kind": "mock",
+     "label": "mock-paper",
+     "title": "DA1005 Mock Paper 05"
     }
    ]
   },
