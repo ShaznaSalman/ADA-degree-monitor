@@ -387,3 +387,14 @@ input.bl.self { border-color: var(--wait); } input.bl.shown { border-color: var(
 .rep-list li { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; } .rep-list .chk { align-items: flex-start !important; }
 .rep-list .chk input { margin-top: 3px; flex: none; } .rep-list input:checked + span { color: var(--muted); text-decoration: line-through; }
 .wait-res { background: var(--sunk); border-left: 3px solid var(--wait); padding: 5px 9px; border-radius: 6px; margin: 0 0 8px; }
+
+/* ---------- what-if, budget breakdown, provisional ---------- */
+.wi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px 16px; margin: 8px 0; }
+.wi { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.wi select { flex: none; }
+.wi-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
+.wi-out > div { background: var(--sunk); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+.wi-out .l { font-size: 12px; color: var(--muted); } .wi-out b.mono { font-size: 24px; } .bad-t { color: var(--bad); }
+.bud-list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 3px; } .bud-list li { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); }
+.prov { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; color: var(--muted); } .prov input { accent-color: var(--wait); }
+.notice.warn { border-left-color: var(--wait); }

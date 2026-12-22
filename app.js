@@ -26,9 +26,10 @@
   function loadState() {
     let x = {};
     try { x = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { x = {}; }
-    const s = Object.assign({ v: 3, grades: {}, done: {}, theme: null, mat: {}, quiz: [], sec: {}, run: null, runU: 0, ts: {}, cards: {}, sess: {}, daily: {}, dpaper: {}, dcfg: {}, steps: {}, rep: {}, saved: null, lastBackup: null }, x);
+    const s = Object.assign({ v: 3, grades: {}, done: {}, theme: null, mat: {}, quiz: [], sec: {}, run: null, runU: 0, ts: {}, cards: {}, sess: {}, daily: {}, dpaper: {}, dcfg: {}, steps: {}, rep: {}, whatif: {}, prov: {}, saved: null, lastBackup: null }, x);
     s.ui = Object.assign({}, UI_DEFAULT, x.ui || {});
     if (P && P.grades) for (const k in P.grades) if (!(k in s.grades)) s.grades[k] = P.grades[k];
+    if (P && P.prov) for (const k of P.prov) if (!(k in s.prov) && !s.ts["prov|" + k]) s.prov[k] = 1;
     return s;
   }
   let S = loadState();
@@ -38,7 +39,7 @@
     showSaved(); if (typeof schedulePush === "function") schedulePush();
   }
   // every change to synced progress records WHEN it happened (also for un-ticks), so devices can be merged item by item
-  const MAPS = ["grades", "done", "mat", "sec", "cards", "sess", "daily", "dpaper", "dcfg", "steps", "rep"];   // synced maps (cards = flashcard boxes, sess = study sessions)
+  const MAPS = ["grades", "done", "mat", "sec", "cards", "sess", "daily", "dpaper", "dcfg", "steps", "rep", "whatif", "prov"];   // synced maps (cards = flashcard boxes, sess = study sessions)
   function setK(map, k, v) { if (v == null || v === "") delete S[map][k]; else S[map][k] = v; S.ts[map + "|" + k] = Date.now(); }
   function setRun(r) { S.run = r; S.runU = Date.now(); }
   // ask the browser not to evict our data (honoured on installed apps / https)
@@ -242,8 +243,8 @@
       for (const s of D.subjects.filter((x) => `${x.semester}-${x.part}` === p)) {
         const g = S.grades[s.code] || "", st = status(s);
         h += `<tr><td class="num">${s.code}</td><td title="${esc(s.note)}">${esc(s.name)}</td><td class="num">${s.credits}</td><td class="num">${s.exam ? fmt(s.exam) : "–"}</td>
-          <td><select data-g="${s.code}" aria-label="Grade for ${s.code}">${GRADES.map((x) => `<option ${x === g ? "selected" : ""} value="${x}">${x || "—"}</option>`).join("")}</select></td>
-          <td class="num">${g in GP ? GP[g].toFixed(2) : "–"}</td><td><span class="st ${st.c}">${esc(st.t)}</span></td>
+          <td><select data-g="${s.code}" aria-label="Grade for ${s.code}">${GRADES.map((x) => `<option ${x === g ? "selected" : ""} value="${x}">${x || "—"}</option>`).join("")}</select>${g in GP ? ` <label class="prov small" title="Tick while the result is only a provisional release"><input type="checkbox" data-prov="${s.code}" ${S.prov[s.code] ? "checked" : ""}> prov.</label>` : ""}</td>
+          <td class="num">${g in GP ? GP[g].toFixed(2) : "–"}</td><td><span class="st ${st.c}">${esc(st.t)}</span>${g in GP && S.prov[s.code] ? ' <span class="lbl">provisional</span>' : ""}</td>
           <td class="num">${s.needs.join(", ") || "–"}</td><td class="num">${s.leadsTo.join(", ") || "–"}</td></tr>`;
       }
     }
@@ -253,7 +254,9 @@
     const left = 27 - T.used;
     $("#budget").innerHTML = `<p class="small dim">Every grade below A uses points: A- 0.6 · B+ 1.4 · B 2 · B- 2.6 · C+ 3.4 · C 4. Stay within 27 for First Class (if the degree is finished in 3 years).</p>
       <div class="bigbar"><div style="width:${Math.min(100, (100 * T.used) / 27)}%"></div></div>
-      <p><b class="mono">${T.used.toFixed(1)}</b> of 27 points used · <b class="mono">${left.toFixed(1)}</b> left → room for about <b>${Math.floor(left / 4)} Cs</b> or <b>${Math.floor(left / 2)} Bs</b>.</p>`;
+      <p><b class="mono">${T.used.toFixed(1)}</b> of 27 points used · <b class="mono">${left.toFixed(1)}</b> left → room for about <b>${Math.floor(left / 4)} Cs</b> or <b>${Math.floor(left / 2)} Bs</b>.</p>
+      ${D.subjects.some((x) => S.grades[x.code] in GP && GP[S.grades[x.code]] < 4) ? `<ul class="bud-list small">${D.subjects.filter((x) => S.grades[x.code] in GP && GP[S.grades[x.code]] < 4).map((x) => `<li><span>${x.code} · ${esc(S.grades[x.code])}</span><span class="mono">−${(x.credits * (4 - GP[S.grades[x.code]])).toFixed(1)}</span></li>`).join("")}</ul>` : `<p class="small">No points used yet – every grade is an A or A+. ⭐</p>`}`;
+    whatif();
   }
   function kpis2(T) {
     $("#kpis2").innerHTML = [["GPA", T.gpa == null ? "–" : T.gpa.toFixed(2), klass(T.gpa)], ["Graded credits", T.cr, "out of 30 in Level I"], ["Passed credits", T.pass, "grade C or better"],
@@ -263,6 +266,7 @@
   document.addEventListener("input", (e) => {
     const c = e.target.dataset && e.target.dataset.g; if (!c) return;
     setK("grades", c, e.target.value || null);
+    if (e.target.value in GP && S.whatif[c]) setK("whatif", c, null);          // a real result replaces the prediction
     save(); subjects();
   });
 
@@ -774,6 +778,9 @@
     ["closer", "✅", "Closer", "Close 100 study tasks", (x) => [x.tasks, 100]],
     ["lvl5", "🚀", "Level 5", "Reach level 5", (x) => [x.lv, 5]],
     ["lvl10", "🌟", "Level 10", "Reach level 10", (x) => [x.lv, 10]],
+    ["fcpace", "🎓", "First Class pace", "GPA of 3.70 or more over at least 8 credits", (x) => { const T = totals(); return [T.cr >= 8 && T.gpa >= 3.7 - 1e-9 ? 1 : 0, 1]; }],
+    ["straightA", "🅰️", "Straight A's", "An A or A+ in every subject of a semester half", (x) => [["1-1", "1-2", "2-1", "2-2"].some((p) => { const ss = D.subjects.filter((s) => `${s.semester}-${s.part}` === p); return ss.length && ss.every((s) => GP[S.grades[s.code]] === 4); }) ? 1 : 0, 1]],
+    ["comeback2", "🔁", "Back on track", "Get a grade in a subject you were absent for", (x) => [D.subjects.some((s) => S.ts["grades|" + s.code] && S.grades[s.code] in GP && (P && P.grades && P.grades[s.code] === "AB")) ? 1 : 0, 1]],
   ];
   function earned(ctx) { return BADGES.filter((b) => { const [c, g] = b[4](ctx); return c >= g; }).map((b) => b[0]); }
   function checkBadges(msg) {                        // msg: a message to show together with any newly unlocked badges
@@ -850,6 +857,9 @@
     const rt = ratingCalc(), t = tierOf(rt.R), xp = xpCalc(), lv = levelOf(xp), today = now();
     const toNext = t.next ? Math.round(100 * (rt.R - t.from) / (t.next[0] - t.from)) : 100;
     const subs = Object.keys(cfg.subs).sort();
+    const doneExam = subs.filter((c) => { const s = D.subjects.find((x) => x.code === c); return s && s.exam && s.exam < today && S.grades[c] !== "AB" && !(S.grades[c] in GP && GP[S.grades[c]] < 2); });
+    const resits = DSUBS.filter((c) => S.grades[c] === "AB" && !(c in cfg.subs));
+    const tip = doneExam.length ? `<div class="notice warn"><span>📌 The exam for <b>${doneExam.join(", ")}</b> is over. Focus your daily papers on what can still raise your GPA${resits.length ? ` – your re-sits <b>${resits.join(", ")}</b> are not in the challenge yet` : " – your re-sits"}.</span><button class="btn sm primary" id="d-focus">Switch to re-sits</button></div>` : "";
     const cards = subs.map((c) => {
       const k = dkey(today, c), res = S.daily[k], p = S.dpaper[k], ans = p ? p.ans.filter((x) => x >= 0).length : 0;
       return `<div class="dcard ${res ? "done" : ""}"><div><b>${c}</b> <span class="dim small">${subName(c)}</span></div>
@@ -864,13 +874,19 @@
         <div class="small dim">${t.next ? `${t.next[0] - rt.R} to ${t.next[2]} ${t.next[1]}` : "top league"} · peak ${rt.peak}</div><span class="pbar"><i style="width:${toNext}%"></i></span></div></div>
       <div class="rk-stats"><div><b>🔥 ${rt.streak}</b><span>day streak</span></div><div><b>${rt.best}</b><span>best streak</span></div><div><b>Lv ${lv.L}</b><span>${lv.into}/${lv.need} XP</span></div><div><b>${rt.done}</b><span>papers done</span></div><div><b>${rt.missed}</b><span>missed</span></div></div>
       <div class="rk-spark">${sparkline(rt.hist)}</div></div>
-      <div class="card"><div class="card-h"><h2>Today's papers</h2><span class="small ${left > 0 ? "warn" : "dim"}">${left > 0 ? `${left} left – finish before midnight or lose ${PEN} rating each` : "all done today ✓ – come back tomorrow for new papers"}</span></div>
+      ${tip}<div class="card"><div class="card-h"><h2>Today's papers</h2><span class="small ${left > 0 ? "warn" : "dim"}">${left > 0 ? `${left} left – finish before midnight or lose ${PEN} rating each` : "all done today ✓ – come back tomorrow for new papers"}</span></div>
         <div class="dgrid">${cards}</div></div>
       <div id="d-run"></div>
       <div class="card"><div class="card-h"><h2>Badges</h2><span class="small dim">${earned(ctx).length}/${BADGES.length} unlocked · ${xp} XP</span></div><div class="badges">${badges}</div></div>
       <details class="card dsettings"><summary><b>Challenge settings</b> <span class="small dim">subjects and paper length</span></summary>
         <p class="small dim">A subject you add starts counting today. Removing a subject stops its penalties (its finished papers still give XP).</p>${setupForm(cfg)}
         <div class="lfoot"><button class="btn" id="d-save">Save settings</button></div></details>`;
+    if ($("#d-focus")) $("#d-focus").onclick = () => {
+      const subs2 = {}; for (const c of Object.keys(cfg.subs)) if (!doneExam.includes(c)) subs2[c] = cfg.subs[c];
+      for (const c of DSUBS) if (S.grades[c] === "AB" && !subs2[c]) subs2[c] = now();
+      if (!Object.keys(subs2).length) { alert("No re-sit subjects to switch to."); return; }
+      setK("dcfg", "cfg", Object.assign({}, cfg, { subs: subs2 })); save(); daily(); rankChip(); notice(`Daily papers now cover: ${Object.keys(subs2).sort().join(", ")}.`, "ok");
+    };
     $("#d-save").onclick = () => {
       const subs = {}; el.querySelectorAll(".dset input:checked").forEach((i) => { subs[i.value] = cfg.subs[i.value] || now(); });
       if (!Object.keys(subs).length) { alert("Keep at least one subject."); return; }
@@ -1010,6 +1026,40 @@
   document.addEventListener("change", (e) => { const c = e.target.closest("[data-rep]"); if (!c) return; setK("rep", c.dataset.rep, c.checked ? iso(new Date()) : null); save(); reportCard(); checkBadges(); });
   document.addEventListener("toggle", (e) => { const d = e.target; if (d.matches && d.matches("details.rep-g") && d.open) { S.ui.repOpen = d.dataset.repg; save(); } }, true);
 
+
+  // ---------- what-if calculator, target grades (Subjects & grades) ----------
+  // S.whatif = predicted grades for subjects without a real grade (never counted in the real GPA).
+  const NEED = 3.7, L1CR = 30, DEG = 90;
+  const gradeFor = (pts) => { const order = ["A", "A-", "B+", "B", "B-", "C+", "C"]; if (pts <= 2) return "C"; for (let i = order.length - 1; i >= 0; i--) if (GP[order[i]] >= pts - 1e-9) return order[i]; return "A"; };
+  function whatif() {
+    const el = $("#whatif"); if (!el) return;
+    const pend = D.subjects.filter((s) => !(S.grades[s.code] in GP));
+    let cr = 0, qp = 0, used = 0, pcr = 0, pqp = 0, open = 0;
+    for (const s of D.subjects) {
+      const g = S.grades[s.code], w = S.whatif[s.code];
+      if (g in GP) { cr += s.credits; qp += s.credits * GP[g]; used += s.credits * (4 - GP[g]); }
+      else if (w in GP) { pcr += s.credits; pqp += s.credits * GP[w]; used += s.credits * (4 - GP[w]); }
+      else open += s.credits;
+    }
+    const lvl = (cr + pcr) ? (qp + pqp) / (cr + pcr) : null;
+    const allCr = cr + pcr + open, needPts = NEED * allCr - qp - pqp;            // points the unpredicted subjects must bring
+    const needAvg = open ? needPts / open : null;
+    const target = needAvg == null ? "" : needAvg > 4 + 1e-9 ? `<b class="bad-t">not reachable at Level I</b> – the whole degree still can be` : needAvg <= 2 ? "any pass (C or better)" : `an average of <b>${needAvg.toFixed(2)}</b> (about <b>${gradeFor(needAvg)}</b>) in each`;
+    const degreeIfA = 4 - used / DEG;
+    el.innerHTML = `<p class="small dim">Pick the grade you expect in each subject still to come. Predictions are kept separate and never change your real GPA.</p>
+      <div class="wi-grid">${pend.map((s) => `<label class="wi"><span><b>${s.code}</b> <span class="dim small">${esc(s.name)}</span>${S.grades[s.code] === "AB" ? ' <span class="lbl">re-sit</span>' : ""}</span>
+        <select data-wi="${s.code}"><option value="">—</option>${GRADES.filter((x) => x in GP).map((x) => `<option ${S.whatif[s.code] === x ? "selected" : ""}>${x}</option>`).join("")}</select></label>`).join("")}</div>
+      <div class="wi-out">
+        <div><span class="l">Level I GPA ${pcr ? "with predictions" : "now"}</span><b class="mono">${lvl == null ? "–" : lvl.toFixed(2)}</b><span class="small">${klass(lvl)}</span></div>
+        <div><span class="l">Whole degree if every other subject is an A</span><b class="mono">${degreeIfA.toFixed(2)}</b><span class="small">${used.toFixed(1)} of 27 budget points used</span></div>
+        <div><span class="l">To finish Level I at ${NEED.toFixed(2)}+</span><span class="small">${open ? `the ${D.subjects.filter((s) => !(S.grades[s.code] in GP) && !(S.whatif[s.code] in GP)).length} unpredicted subject(s) need ${target}` : lvl >= NEED ? "✓ your predictions reach it" : "✗ your predictions fall short"}</span></div>
+      </div>
+      ${Object.keys(S.whatif).length ? `<button class="btn sm" id="wi-clear">Clear predictions</button>` : ""}`;
+    const c = $("#wi-clear"); if (c) c.onclick = () => { for (const k of Object.keys(S.whatif)) setK("whatif", k, null); save(); whatif(); };
+  }
+  document.addEventListener("change", (e) => { const c = e.target.dataset && e.target.dataset.wi; if (!c) return; setK("whatif", c, e.target.value || null); save(); whatif(); });
+  document.addEventListener("change", (e) => { const c = e.target.dataset && e.target.dataset.prov; if (!c) return; setK("prov", c, e.target.checked ? 1 : null); save(); subjects(); });
+
   // ---------- shell ----------
   function navCount() { const T = totals(); $("#nav-open").textContent = T.tasks - T.done; }
   const VIEWS = { overview, milestones, subjects, timetable, guide, materials, learn, quiz, cards, daily, steps: stepsView, handbook };
@@ -1068,7 +1118,7 @@
     if (a.run && a.quiz.some((q) => q.from && q.from === a.run.t0)) a.run = null;   // finished on another device
     return a;
   }
-  const syncPart = (x) => ({ v: 3, grades: x.grades, done: x.done, mat: x.mat, sec: x.sec, cards: x.cards, sess: x.sess, daily: x.daily, dpaper: x.dpaper, dcfg: x.dcfg, steps: x.steps, rep: x.rep, ts: x.ts, quiz: x.quiz, run: x.run, runU: x.runU });
+  const syncPart = (x) => ({ v: 3, grades: x.grades, done: x.done, mat: x.mat, sec: x.sec, cards: x.cards, sess: x.sess, daily: x.daily, dpaper: x.dpaper, dcfg: x.dcfg, steps: x.steps, rep: x.rep, whatif: x.whatif, prov: x.prov, ts: x.ts, quiz: x.quiz, run: x.run, runU: x.runU });
   window.ADA_MERGE = mergeInto;   // exposed for testing
 
   // ---------- cross-device sync through a PRIVATE GitHub repository ----------
