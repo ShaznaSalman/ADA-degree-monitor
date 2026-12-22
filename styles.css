@@ -398,3 +398,9 @@ input.bl.self { border-color: var(--wait); } input.bl.shown { border-color: var(
 .bud-list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 3px; } .bud-list li { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); }
 .prov { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; color: var(--muted); } .prov input { accent-color: var(--wait); }
 .notice.warn { border-left-color: var(--wait); }
+
+/* ---------- re-sits, steps subject tabs ---------- */
+.rs { border-top: 1px solid var(--line); padding: 10px 0; display: grid; gap: 5px; } .rs:first-of-type { border-top: 0; }
+.rs-h { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; } .rs-date input { font: 14px var(--f-mono); padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.rs-left { margin-left: auto; font-family: var(--f-mono); font-size: 13px; } .rs-plan .btn { margin: 0 2px; }
+.st-tabs { margin-bottom: 10px; flex-wrap: wrap; } .st-tabs small { opacity: .7; margin-left: 4px; }

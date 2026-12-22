@@ -33,9 +33,13 @@ for subj, data in (("DA1011", F["F11"]), ("DA1013", F["F13"])):
             add(subj, "Formulas · " + deck, f"<b>Formula.</b> {item} – write the equation and what it is used for.", f"{eq}<br><span class='dim'>{de}</span>", "formula")
 
 # method cards from the step-by-step guide (data/steps.js): how to spot each calculation, its rule and why it works
-st = HERE.parent.parent / "data" / "steps.js"
-if st.exists():
-    S = json.loads(st.read_text(encoding="utf-8").split("window.STEPS = ", 1)[1].rstrip().rstrip(";"))
+GUIDES = []
+for fn, var in (("steps.js", "window.STEPS = "), ("steps2.js", "window.STEPS_MORE = ")):
+    st = HERE.parent.parent / "data" / fn
+    if st.exists():
+        v = json.loads(st.read_text(encoding="utf-8").split(var, 1)[1].rstrip().rstrip(";"))
+        GUIDES += v if isinstance(v, list) else [v]
+for S in GUIDES:
     for les in S["lessons"]:
         deck = "Methods · " + re.sub(r"\s*\(.*\)$", "", les["title"])
         for t in les["types"]:

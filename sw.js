@@ -1,8 +1,8 @@
 /* Offline support. App files: network first (so updates arrive), cached copy when offline.
    Study files (materials/): cached the first time they are opened, then available offline. */
-const VERSION = "ada-v8";
+const VERSION = "ada-v9";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
-  "data/degree.js", "data/timetable.js", "data/materials.js", "data/quiz.js", "data/cards.js", "data/gen.js", "data/steps.js"];
+  "data/degree.js", "data/timetable.js", "data/materials.js", "data/quiz.js", "data/cards.js", "data/gen.js", "data/steps.js", "data/steps2.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

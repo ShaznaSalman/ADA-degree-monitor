@@ -26,7 +26,7 @@
   function loadState() {
     let x = {};
     try { x = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { x = {}; }
-    const s = Object.assign({ v: 3, grades: {}, done: {}, theme: null, mat: {}, quiz: [], sec: {}, run: null, runU: 0, ts: {}, cards: {}, sess: {}, daily: {}, dpaper: {}, dcfg: {}, steps: {}, rep: {}, whatif: {}, prov: {}, saved: null, lastBackup: null }, x);
+    const s = Object.assign({ v: 3, grades: {}, done: {}, theme: null, mat: {}, quiz: [], sec: {}, run: null, runU: 0, ts: {}, cards: {}, sess: {}, daily: {}, dpaper: {}, dcfg: {}, steps: {}, rep: {}, whatif: {}, prov: {}, resit: {}, saved: null, lastBackup: null }, x);
     s.ui = Object.assign({}, UI_DEFAULT, x.ui || {});
     if (P && P.grades) for (const k in P.grades) if (!(k in s.grades)) s.grades[k] = P.grades[k];
     if (P && P.prov) for (const k of P.prov) if (!(k in s.prov) && !s.ts["prov|" + k]) s.prov[k] = 1;
@@ -39,7 +39,7 @@
     showSaved(); if (typeof schedulePush === "function") schedulePush();
   }
   // every change to synced progress records WHEN it happened (also for un-ticks), so devices can be merged item by item
-  const MAPS = ["grades", "done", "mat", "sec", "cards", "sess", "daily", "dpaper", "dcfg", "steps", "rep", "whatif", "prov"];   // synced maps (cards = flashcard boxes, sess = study sessions)
+  const MAPS = ["grades", "done", "mat", "sec", "cards", "sess", "daily", "dpaper", "dcfg", "steps", "rep", "whatif", "prov", "resit"];   // synced maps (cards = flashcard boxes, sess = study sessions)
   function setK(map, k, v) { if (v == null || v === "") delete S[map][k]; else S[map][k] = v; S.ts[map + "|" + k] = Date.now(); }
   function setRun(r) { S.run = r; S.runU = Date.now(); }
   // ask the browser not to evict our data (honoured on installed apps / https)
@@ -68,9 +68,10 @@
   const klass = (g) => g == null ? "No grades yet" : g >= 3.7 ? "First Class range" : g >= 3.3 ? "Second Upper range" : g >= 3 ? "Second Lower range" : g >= 2 ? "Pass range" : "Below pass";
   function nextExam() {
     const ex = TT.filter((e) => e.kind === "exam" && e.date >= TODAY).map((e) => e.date);
-    const subj = D.subjects.filter((s) => s.exam && s.exam >= TODAY).sort((a, b) => a.exam.localeCompare(b.exam));
-    const date = subj.length ? subj[0].exam : ex[0];
-    return date ? { date, subs: subj.filter((s) => s.exam === date) } : null;
+    const eff = (s) => s.exam && s.exam >= TODAY ? s.exam : S.resit && S.resit[s.code] >= TODAY ? S.resit[s.code] : null;   // re-sit dates count too
+    const subj = D.subjects.filter(eff).sort((a, b) => eff(a).localeCompare(eff(b)));
+    const date = subj.length ? eff(subj[0]) : ex[0];
+    return date ? { date, subs: subj.filter((s) => eff(s) === date) } : null;
   }
 
   // ---------- overview ----------
@@ -97,7 +98,7 @@
     $("#k-done").textContent = T.done;
     const kc = $("#k-class"); kc.textContent = klass(T.gpa); kc.className = "class-pill" + (T.gpa >= 3.7 ? " first" : "");
     kpis($("#kpis"), T);
-    graph(); heat(); upcoming(); nextdo(); weak(); timerCard(); readiness(); reportCard();
+    graph(); heat(); upcoming(); nextdo(); weak(); timerCard(); readiness(); resitCard(); reportCard();
   }
   // sections whose quiz is not yet passed (80%), for subjects with a question bank – nearest exam first
   function weak() {
@@ -739,8 +740,9 @@
     return xp;
   }
   function levelOf(xp) { let L = 1, need = 100, acc = 0; while (xp >= acc + need) { acc += need; L++; need = 100 + (L - 1) * 50; } return { L, into: xp - acc, need }; }
-  const STEPS = window.STEPS || null;
-  const STEP_N = STEPS ? STEPS.lessons.reduce((n, l) => n + l.types.length, 0) : 0;
+  const STEPS_ALL = [window.STEPS, ...(window.STEPS_MORE || [])].filter(Boolean);       // DA1013 + DA1002 + DA1005
+  const stepsOf = (c) => STEPS_ALL.find((g) => g.subject === c) || null;
+  const STEP_N = STEPS_ALL.reduce((n, g) => n + g.lessons.reduce((m, l) => m + l.types.length, 0), 0);
   function badgeCtx() {
     const rt = ratingCalc(), xp = xpCalc(), dl = Object.values(S.daily);
     const hour = (r) => new Date(r.at || 0).getHours();
@@ -778,6 +780,7 @@
     ["closer", "✅", "Closer", "Close 100 study tasks", (x) => [x.tasks, 100]],
     ["lvl5", "🚀", "Level 5", "Reach level 5", (x) => [x.lv, 5]],
     ["lvl10", "🌟", "Level 10", "Reach level 10", (x) => [x.lv, 10]],
+    ["resitready", "🛡️", "Re-sit ready", "Reach 75% readiness in every re-sit subject", (x) => { const l = RESITS(); return [l.length && l.every((s) => resitStats(s).score >= 0.75) ? 1 : 0, 1]; }],
     ["fcpace", "🎓", "First Class pace", "GPA of 3.70 or more over at least 8 credits", (x) => { const T = totals(); return [T.cr >= 8 && T.gpa >= 3.7 - 1e-9 ? 1 : 0, 1]; }],
     ["straightA", "🅰️", "Straight A's", "An A or A+ in every subject of a semester half", (x) => [["1-1", "1-2", "2-1", "2-2"].some((p) => { const ss = D.subjects.filter((s) => `${s.semester}-${s.part}` === p); return ss.length && ss.every((s) => GP[S.grades[s.code]] === 4); }) ? 1 : 0, 1]],
     ["comeback2", "🔁", "Back on track", "Get a grade in a subject you were absent for", (x) => [D.subjects.some((s) => S.ts["grades|" + s.code] && S.grades[s.code] in GP && (P && P.grades && P.grades[s.code] === "AB")) ? 1 : 0, 1]],
@@ -943,13 +946,16 @@
   }
   function stepsView() {
     const el = $("#steps"); if (!el) return;
+    if (!S.ui.stepSub || !stepsOf(S.ui.stepSub)) S.ui.stepSub = (STEPS_ALL.find((g) => isResit(g.subject)) || STEPS_ALL[0] || {}).subject;
+    const STEPS = stepsOf(S.ui.stepSub);
     if (!STEPS) { el.innerHTML = `<p class="dim">No step-by-step guide loaded.</p>`; return; }
-    const done = Object.keys(S.steps).length, open = S.ui.stepOpen || [];
+    const N = stepsCount(STEPS), done = stepsDone(STEPS), open = S.ui.stepOpen || [];
+    const tabs = `<div class="seg st-tabs">${STEPS_ALL.map((g) => `<button data-stsub="${g.subject}" class="${g === STEPS ? "on" : ""}">${g.subject}${isResit(g.subject) ? " · re-sit" : ""} <small>${stepsDone(g)}/${stepsCount(g)}</small></button>`).join("")}</div>`;
     let n = 0;
-    el.innerHTML = `<div class="card"><div class="card-h"><h2>${esc(STEPS.subject)} · every calculation, step by step</h2><span class="small dim">${done}/${STEP_N} done</span></div>
-      <p class="small">For each type: read <b>Spot it</b>, <b>Rule</b> and <b>Why</b>, follow the worked example, then fill the blanks in <b>Your turn</b> and press <b>Check</b>. Numbers are checked automatically (z to 2 d.p., probabilities to 4 d.p.); worded or algebra answers are shown for you to compare.
-      <a href="${href("materials/S2-P2/DA1013 - Continuous Probability Distributions/09 Exam Practice/DA1013 Standard Normal Table.pdf")}" target="_blank" rel="noopener">Open the z-table</a></p>
-      <span class="pbar"><i style="width:${STEP_N ? 100 * done / STEP_N : 0}%"></i></span></div>` +
+    el.innerHTML = tabs + `<div class="card"><div class="card-h"><h2>${esc(STEPS.subject)} · every calculation, step by step</h2><span class="small dim">${done}/${N} done</span></div>
+      <p class="small">For each type: read <b>Spot it</b>, <b>Rule</b> and <b>Why</b>, follow the worked example, then fill the blanks in <b>Your turn</b> and press <b>Check</b>. Numbers are checked automatically${STEPS.subject === "DA1013" ? " (z to 2 d.p., probabilities to 4 d.p.)" : ""}; worded or algebra answers are shown for you to compare.
+      ${STEPS.subject === "DA1013" ? `<a href="${href("materials/S2-P2/DA1013 - Continuous Probability Distributions/09 Exam Practice/DA1013 Standard Normal Table.pdf")}" target="_blank" rel="noopener">Open the z-table</a>` : ""}</p>
+      <span class="pbar"><i style="width:${N ? 100 * done / N : 0}%"></i></span></div>` +
       STEPS.lessons.map((l) => `<details class="card st-les" data-stkeep="st:${esc(l.title)}" ${open.includes("st:" + l.title) ? "open" : ""}><summary><b>${esc(l.title)}</b> <span class="small dim">${l.types.filter((t) => S.steps[t.id]).length}/${l.types.length}</span></summary>` +
         l.types.map((t) => { n++;
           const blanks = (steps, live) => `<ol class="st">${steps.map((s) => `<li>${s.split(/(\[\[.*?\]\])/).map((part) => part.startsWith("[[") ? (live ? `<input class="bl" data-ans="${esc(part.slice(2, -2))}" size="${Math.max(4, Math.min(22, part.length - 2))}" aria-label="blank">` : `<b class="fill">${part.slice(2, -2)}</b>`) : part).join("")}</li>`).join("")}</ol>`;
@@ -1060,6 +1066,67 @@
   document.addEventListener("change", (e) => { const c = e.target.dataset && e.target.dataset.wi; if (!c) return; setK("whatif", c, e.target.value || null); save(); whatif(); });
   document.addEventListener("change", (e) => { const c = e.target.dataset && e.target.dataset.prov; if (!c) return; setK("prov", c, e.target.checked ? 1 : null); save(); subjects(); });
 
+
+  // ---------- re-sits: exam dates, readiness, today's plan, reminders ----------
+  // S.resit = re-sit exam date per subject (synced). Re-sit = absent (AB) or below C.
+  const isResit = (c) => S.grades[c] === "AB" || (S.grades[c] in GP && GP[S.grades[c]] < 2);
+  const RESITS = () => D.subjects.filter((s) => isResit(s.code));
+  const stepsCount = (g) => g ? g.lessons.reduce((n, l) => n + l.types.length, 0) : 0;
+  const stepsDone = (g) => g ? g.lessons.reduce((n, l) => n + l.types.filter((t) => S.steps[t.id]).length, 0) : 0;
+  function resitStats(s) {
+    const secs = (QZ.subjects[s.code] ? QZ.subjects[s.code].sections : []).filter((x) => !x.id.endsWith("-0") && x.nq);
+    const bests = secs.map((x) => [x, best(x.id)]);
+    const quiz = secs.length ? bests.reduce((n, [, b]) => n + (b || 0), 0) / secs.length : null;
+    const weakest = bests.slice().sort((a, b) => (a[1] ?? -1) - (b[1] ?? -1))[0] || null;
+    let ds = 0, dn = 0; for (const k in S.daily) if (k.endsWith("|" + s.code)) { ds += S.daily[k].score; dn += S.daily[k].n; }
+    const g = stepsOf(s.code), sn = stepsCount(g), sd = stepsDone(g);
+    const ms = s.tasks.length ? s.tasks.filter((t) => S.done[tid(s, t)]).length / s.tasks.length : 0;
+    const parts = [[ms, 0.2]]; if (quiz != null) parts.push([quiz, 0.4]); if (dn) parts.push([ds / dn, 0.25]); if (sn) parts.push([sd / sn, 0.15]);
+    const score = parts.reduce((n, p) => n + p[0] * p[1], 0) / parts.reduce((n, p) => n + p[1], 0);
+    const nextStep = g ? g.lessons.flatMap((l) => l.types).find((t) => !S.steps[t.id]) : null;
+    return { quiz, weakest, daily: dn ? ds / dn : null, dn, sn, sd, ms, score, nextStep };
+  }
+  function resitCard() {
+    const el = $("#resit"); if (!el) return;
+    const list = RESITS(), card = el.closest(".card");
+    if (!list.length) { card.hidden = true; return; } card.hidden = false;
+    const cfg = dcfg(), inDaily = (c) => !!(cfg && cfg.subs && c in cfg.subs);
+    const sorted = list.slice().sort((a, b) => (S.resit[a.code] || "9999").localeCompare(S.resit[b.code] || "9999"));
+    el.innerHTML = `<p class="small dim">Absent subjects count as a first attempt at the next sitting – each A here keeps your First Class GPA on track. Add the exam date as soon as the timetable is out; you'll get a countdown and reminders.</p>` +
+      sorted.map((s) => {
+        const st = resitStats(s), d = S.resit[s.code], left = d ? daysTo(d) : null, lvl = st.score >= 0.75 ? "pass" : st.score >= 0.45 ? "wait" : "bad";
+        const plan = [inDaily(s.code) ? (S.daily[dkey(now(), s.code)] ? "daily paper ✓" : `<a href="#daily">today's daily paper</a>`) : `<a href="#daily">add it to your daily papers</a>`,
+          st.weakest ? `<button class="btn sm" data-start="${st.weakest[0].id}">Quiz: ${esc(st.weakest[0].title.replace(/^[^·]*·\s*/, ""))}</button>` : "",
+          st.nextStep ? `<a href="#steps" data-stgo="${s.code}">Steps: ${esc(st.nextStep.title)}</a>` : ""].filter(Boolean).join(" · ");
+        return `<div class="rs"><div class="rs-h"><b>${s.code}</b> <span class="dim">${esc(s.name)}</span>
+            <label class="rs-date small">Exam date <input type="date" data-resit="${s.code}" value="${d || ""}"></label>
+            <span class="rs-left ${left != null && left <= 14 ? "warn" : ""}">${d ? left > 0 ? `${left} days left` : left === 0 ? "TODAY – good luck!" : "date passed – enter your grade" : "date not set"}</span></div>
+          <div class="rd-bar ${lvl}"><i style="width:${Math.round(st.score * 100)}%"></i><span>${Math.round(st.score * 100)}% ready</span></div>
+          <div class="small dim">quiz avg ${pct(st.quiz)}${st.dn ? ` · daily papers ${pct(st.daily)} (${st.dn} questions)` : ""}${st.sn ? ` · steps ${st.sd}/${st.sn}` : ""} · study tasks ${pct(st.ms)}</div>
+          <div class="small rs-plan"><b>Today:</b> ${plan}</div></div>`;
+      }).join("");
+  }
+  document.addEventListener("change", (e) => { const c = e.target.dataset && e.target.dataset.resit; if (!c) return; setK("resit", c, e.target.value || null); save(); resitCard(); kpis($("#kpis"), totals()); });
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-stsub]"); if (b) { S.ui.stepSub = b.dataset.stsub; save(); stepsView(); } });
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-stgo]"); if (a) { S.ui.stepSub = a.dataset.stgo; save(); } });
+  function resitReminder() {                          // once a day: countdown for the nearest re-sit; once a week: nudge to add missing dates
+    const list = RESITS(); if (!list.length || S.ui.rremind === now()) return;
+    const dated = list.filter((s) => S.resit[s.code] && daysTo(S.resit[s.code]) >= 0).sort((a, b) => S.resit[a.code].localeCompare(S.resit[b.code]));
+    const undated = list.filter((s) => !S.resit[s.code]);
+    let msg = "";
+    if (dated.length && daysTo(S.resit[dated[0].code]) <= 30) {
+      const s = dated[0], n = daysTo(S.resit[s.code]), st = resitStats(s);
+      msg = `📅 <b>${s.code} re-sit ${n === 0 ? "is TODAY" : `in ${n} day${n > 1 ? "s" : ""}`}</b> (${Math.round(st.score * 100)}% ready). Today: daily paper${st.weakest ? ` + quiz on <i>${esc(st.weakest[0].title.replace(/^[^·]*·\s*/, ""))}</i>` : ""}${st.nextStep ? ` + one Steps type` : ""}. <a href="#overview">Re-sit plan →</a>`;
+    } else if (undated.length && (!S.ui.rnodate || daysTo(S.ui.rnodate) <= -7)) {
+      msg = `📌 Re-sit exam dates not set for <b>${undated.map((s) => s.code).join(", ")}</b>. When the exam timetable is out, add them in the <a href="#overview">Re-sits card</a> for a countdown and reminders.`;
+      S.ui.rnodate = now();
+    }
+    if (!msg) return;
+    S.ui.rremind = now(); save(); notice(msg, "warn");
+    try { if (window.Notification && Notification.permission === "granted" && document.visibilityState !== "visible") new Notification("ADA re-sits", { body: msg.replace(/<[^>]+>/g, ""), icon: "icon-192.png" }); } catch (e) {}
+  }
+  setInterval(resitReminder, 60000);
+
   // ---------- shell ----------
   function navCount() { const T = totals(); $("#nav-open").textContent = T.tasks - T.done; }
   const VIEWS = { overview, milestones, subjects, timetable, guide, materials, learn, quiz, cards, daily, steps: stepsView, handbook };
@@ -1118,7 +1185,7 @@
     if (a.run && a.quiz.some((q) => q.from && q.from === a.run.t0)) a.run = null;   // finished on another device
     return a;
   }
-  const syncPart = (x) => ({ v: 3, grades: x.grades, done: x.done, mat: x.mat, sec: x.sec, cards: x.cards, sess: x.sess, daily: x.daily, dpaper: x.dpaper, dcfg: x.dcfg, steps: x.steps, rep: x.rep, whatif: x.whatif, prov: x.prov, ts: x.ts, quiz: x.quiz, run: x.run, runU: x.runU });
+  const syncPart = (x) => ({ v: 3, grades: x.grades, done: x.done, mat: x.mat, sec: x.sec, cards: x.cards, sess: x.sess, daily: x.daily, dpaper: x.dpaper, dcfg: x.dcfg, steps: x.steps, rep: x.rep, whatif: x.whatif, prov: x.prov, resit: x.resit, ts: x.ts, quiz: x.quiz, run: x.run, runU: x.runU });
   window.ADA_MERGE = mergeInto;   // exposed for testing
 
   // ---------- cross-device sync through a PRIVATE GitHub repository ----------
@@ -1258,7 +1325,7 @@
   // works offline and installs as an app when served over https (e.g. GitHub Pages)
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-  pruneDaily(); applyTheme(); navCount(); route(); showSaved(); syncBadge(); timerChip(); dailyReminder(); syncNow("open");
+  pruneDaily(); applyTheme(); setTimeout(resitReminder, 1500); navCount(); route(); showSaved(); syncBadge(); timerChip(); dailyReminder(); syncNow("open");
   if (S.run && answered(S.run)) notice(`You have an unfinished quiz (${answered(S.run)}/${S.run.items.length} answered). <a href="#quiz">Resume it in the Quiz tab →</a>`);
   try { localStorage.setItem(KEY + "-probe", "1"); localStorage.removeItem(KEY + "-probe"); } catch (e) { saveOk = false; showSaved(); }
 })();
